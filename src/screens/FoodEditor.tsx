@@ -16,8 +16,16 @@ export function FoodEditor({ food, isNew, layout, allFoods, onSave, onDelete, on
   const [draft, setDraft] = useState<Food>(food)
   const [tried, setTried] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  // Start open only if the food already has pairings; after that the user controls it.
+  const [avoidOpenInitially] = useState((food.avoidWith ?? []).length > 0)
   const errors = foodErrors(draft, allFoods)
   const set = (patch: Partial<Food>) => setDraft((d) => ({ ...d, ...patch }))
+
+  const avoid = draft.avoidWith ?? []
+  const otherFoods = allFoods.filter((f) => f.id !== draft.id).sort((a, b) => a.name.localeCompare(b.name))
+  const avoidNames = otherFoods.filter((f) => avoid.includes(f.id)).map((f) => f.name)
+  const toggleAvoid = (id: string) =>
+    set({ avoidWith: avoid.includes(id) ? avoid.filter((a) => a !== id) : [...avoid, id] })
 
   const toggleSection = (id: string) =>
     set({ sectionIds: draft.sectionIds.includes(id) ? draft.sectionIds.filter((s) => s !== id) : [...draft.sectionIds, id] })
@@ -96,6 +104,21 @@ export function FoodEditor({ food, isNew, layout, allFoods, onSave, onDelete, on
           </div>
           <span className="field-help">5 means it can go in every day.</span>
         </fieldset>
+
+        <details className="field disclosure" open={avoidOpenInitially}>
+          <summary className="field-label">
+            Not on the same day as
+            <span className="field-help">{avoidNames.length ? avoidNames.join(', ') : 'No limits'}</span>
+          </summary>
+          <div className="check-group">
+            {otherFoods.map((f) => (
+              <label key={f.id} className="check">
+                <input type="checkbox" checked={avoid.includes(f.id)} onChange={() => toggleAvoid(f.id)} />
+                <span>{f.name}</span>
+              </label>
+            ))}
+          </div>
+        </details>
 
         <label className="toggle">
           <span>

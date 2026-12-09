@@ -1,6 +1,6 @@
 import { addDays, nextSchoolDay, schoolDayOnOrAfter, weekStart } from '../domain/dates'
-import { candidatesFor, layoutSections, nextFood, suggestDay, weeklyCounts, type Rng } from '../domain/rules'
-import { SEED_ADDITIONS, SEED_FOODS, SEED_VERSION } from '../domain/seed'
+import { candidatesFor, clashes, layoutSections, nextFood, suggestDay, weeklyCounts, type Rng } from '../domain/rules'
+import { SEED_ADDITIONS, SEED_FOODS, SEED_PAIRINGS, SEED_VERSION } from '../domain/seed'
 import type { DayPlan, Food, Layout, Picks } from '../domain/types'
 
 export interface AppData {
@@ -35,14 +35,14 @@ function upsert(plans: DayPlan[], plan: DayPlan): DayPlan[] {
 function stillValid(data: AppData, ctx: PlanContext, plan: DayPlan): Picks {
   const counts = weeklyCounts(data.plans, ctx.kidId, plan.date)
   const valid: Picks = {}
-  const used = new Set<string>()
+  const kept: Food[] = []
   for (const section of layoutSections(ctx.layout)) {
     const foodId = plan.picks[section.id]
-    if (!foodId || used.has(foodId)) continue
-    if (candidatesFor(section, { foods: data.foods, kidId: ctx.kidId, counts }).some((f) => f.id === foodId)) {
-      valid[section.id] = foodId
-      used.add(foodId)
-    }
+    if (!foodId) continue
+    const food = candidatesFor(section, { foods: data.foods, kidId: ctx.kidId, counts }).find((f) => f.id === foodId)
+    if (!food || kept.some((k) => k.id === food.id || clashes(k, food))) continue
+    valid[section.id] = foodId
+    kept.push(food)
   }
   return valid
 }
@@ -101,19 +101,31 @@ export function freshData(): AppData {
   return { foods: SEED_FOODS, plans: [], seedVersion: SEED_VERSION }
 }
 
-/** Adds seed foods introduced since this device's data was saved, once. */
+/** Makes both foods list each other as "not on the same day" (or neither, when `on` is false). */
+function setPair(foods: Food[], a: string, b: string, on: boolean): Food[] {
+  return foods.map((f) => {
+    const other = f.id === a ? b : f.id === b ? a : null
+    if (!other) return f
+    const list = (f.avoidWith ?? []).filter((id) => id !== other)
+    return { ...f, avoidWith: on ? [...list, other] : list }
+  })
+}
+
+/** Adds seed foods and pairing rules introduced since this device's data was saved, once. */
 export function migrateSeed(data: AppData): AppData {
   const from = data.seedVersion ?? 1
   if (from >= SEED_VERSION) return data
-  const have = new Set(data.foods.map((f) => f.id))
-  const added: Food[] = []
+  let foods = [...data.foods]
   for (let v = from + 1; v <= SEED_VERSION; v++) {
     for (const id of SEED_ADDITIONS[v] ?? []) {
       const food = SEED_FOODS.find((f) => f.id === id)
-      if (food && !have.has(id)) added.push(food)
+      if (food && !foods.some((f) => f.id === id)) foods.push(food)
+    }
+    for (const [a, b] of SEED_PAIRINGS[v] ?? []) {
+      if (foods.some((f) => f.id === a) && foods.some((f) => f.id === b)) foods = setPair(foods, a, b, true)
     }
   }
-  return { ...data, foods: [...data.foods, ...added], seedVersion: SEED_VERSION }
+  return { ...data, foods, seedVersion: SEED_VERSION }
 }
 
 /** Problems with a food before saving it; empty means it's fine. */
@@ -143,15 +155,22 @@ export function newFoodId(name: string, existing: Food[]): string {
  * shows a food that no longer fits its section, limit or stock.
  */
 export function saveFood(data: AppData, ctx: PlanContext, food: Food, recheck: string[] = []): AppData {
-  const clean = { ...food, name: food.name.trim() }
+  const others = data.foods.filter((f) => f.id !== food.id)
+  const avoid = (food.avoidWith ?? []).filter((id) => others.some((f) => f.id === id))
+  const clean = { ...food, name: food.name.trim(), avoidWith: avoid }
   const exists = data.foods.some((f) => f.id === clean.id)
-  const foods = exists ? data.foods.map((f) => (f.id === clean.id ? clean : f)) : [...data.foods, clean]
+  let foods = exists ? data.foods.map((f) => (f.id === clean.id ? clean : f)) : [...data.foods, clean]
+  // Keep pairings two-way: every other food lists this one exactly when this one lists it.
+  for (const other of others) foods = setPair(foods, clean.id, other.id, avoid.includes(other.id))
   return recheck.reduce((d, date) => ensurePlan(d, ctx, date), { ...data, foods })
 }
 
 /** Removes a food and re-checks the given days. Past days keep their record. */
 export function deleteFood(data: AppData, ctx: PlanContext, foodId: string, recheck: string[] = []): AppData {
   if (!data.foods.some((f) => f.id === foodId)) return data
-  const next = { ...data, foods: data.foods.filter((f) => f.id !== foodId) }
+  const foods = data.foods
+    .filter((f) => f.id !== foodId)
+    .map((f) => (f.avoidWith?.includes(foodId) ? { ...f, avoidWith: f.avoidWith.filter((id) => id !== foodId) } : f))
+  const next = { ...data, foods }
   return recheck.reduce((d, date) => ensurePlan(d, ctx, date), next)
 }

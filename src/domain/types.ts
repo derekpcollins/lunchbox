@@ -37,6 +37,11 @@ export interface Food {
   /** Picked first whenever it's eligible (e.g. fresh berries). */
   preferred: boolean
   inStock: boolean
+  /**
+   * Foods that must not be in the same day's lunch as this one. Kept
+   * symmetric (both foods list each other). Missing in older saved data.
+   */
+  avoidWith?: string[]
 }
 
 /** Section id -> food id, or null when nothing valid was left. */

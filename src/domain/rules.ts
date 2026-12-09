@@ -28,6 +28,21 @@ function shuffle<T>(items: T[], rng: Rng): T[] {
   return out
 }
 
+/** True if the two foods must not be in the same day's lunch. */
+export function clashes(a: Food, b: Food): boolean {
+  return (a.avoidWith ?? []).includes(b.id) || (b.avoidWith ?? []).includes(a.id)
+}
+
+/** True if `food` repeats or clashes with any of the foods already in the day. */
+function conflictsWithDay(food: Food, used: Set<string>, byId: Map<string, Food>): boolean {
+  if (used.has(food.id)) return true
+  for (const id of used) {
+    const other = byId.get(id)
+    if (other && clashes(food, other)) return true
+  }
+  return false
+}
+
 export function layoutSections(layout: Layout): Section[] {
   return layout.boxes.flatMap((box) => box.sections)
 }
@@ -85,7 +100,7 @@ export interface SuggestInput {
 /**
  * Suggests one food per section for a day, following every rule:
  * one food per section, only tagged sections, in stock, no repeats within the
- * day, no more days per week than the food's weekly limit, and preferred
+ * day, no two foods that shouldn't be paired, no more days per week than the food's weekly limit, and preferred
  * foods first. Tries hardest-to-fill sections first and backtracks, so it only
  * leaves a section empty (null) when no full valid lunch exists.
  */
@@ -98,6 +113,7 @@ export function suggestDay(input: SuggestInput): Picks {
     counts: weeklyCounts(input.history, input.kidId, input.date),
   }
 
+  const byId = new Map(input.foods.map((f) => [f.id, f]))
   const picks: Picks = {}
   const used = new Set<string>()
   for (const [sectionId, foodId] of Object.entries(input.keep ?? {})) {
@@ -116,7 +132,7 @@ export function suggestDay(input: SuggestInput): Picks {
     if (i === open.length) return true
     const { section, options } = open[i]
     for (const food of options) {
-      if (used.has(food.id)) continue
+      if (conflictsWithDay(food, used, byId)) continue
       used.add(food.id)
       picks[section.id] = food.id
       if (fill(i + 1)) return true
@@ -129,7 +145,7 @@ export function suggestDay(input: SuggestInput): Picks {
   if (!fill(0)) {
     // No complete lunch exists: fill greedily and leave the impossible sections empty.
     for (const { section, options } of open) {
-      const food = options.find((f) => !used.has(f.id))
+      const food = options.find((f) => !conflictsWithDay(f, used, byId))
       picks[section.id] = food ? food.id : null
       if (food) used.add(food.id)
     }
@@ -163,7 +179,8 @@ export function sectionOptions(
       .filter(([id, foodId]) => id !== sectionId && foodId)
       .map(([, foodId]) => foodId as string),
   )
-  const options = candidatesFor(section, ctx).filter((food) => !usedElsewhere.has(food.id))
+  const byId = new Map(input.foods.map((f) => [f.id, f]))
+  const options = candidatesFor(section, ctx).filter((food) => !conflictsWithDay(food, usedElsewhere, byId))
   const current = input.foods.find((f) => f.id === input.picks[sectionId])
   if (current && !options.includes(current)) options.push(current)
   return options.sort(byPreference)

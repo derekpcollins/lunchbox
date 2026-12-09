@@ -40,5 +40,5 @@ A small mobile-first web app that suggests what goes in each section of a kid's 
 
 ## Gotchas
 
-- Adding a seed food: add it to SEED_FOODS, bump SEED_VERSION and list its id in SEED_ADDITIONS, or existing devices won't get it.
+- Adding a seed food or pairing: add it to SEED_FOODS, bump SEED_VERSION and list it in SEED_ADDITIONS or SEED_PAIRINGS, or existing devices won't get it.
 - Changing the saved data shape incompatibly: bump the storage KEY in src/app/storage.ts (this wipes saved data on devices), or write a migration.
