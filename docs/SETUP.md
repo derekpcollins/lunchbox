@@ -6,6 +6,7 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 Newest first. One line each: what was chosen, and why.
 
+- 2026-12-08: Compact Lunch screen: box names are small uppercase labels, tighter header and card padding, rows ~54px (min 44px). Lunch and snack box fit on a 375×812 screen with ~160px spare, enough for the iPhone notch and home bar in the Home Screen app. Why: Derek wants it all on one screen without scrolling.
 - 2026-12-08: Home Screen icons show the lunch box at ~78% of the icon on matching yellow (maskable ~68%). Why: Derek found the full-bleed art too large.
 - 2026-12-08: Foods header uses a square tin-red + button (labelled "Add food" for screen readers) instead of the text link. Why: Derek's call.
 - 2026-12-08: Palette taken from Derek's app icon (vintage red dino lunch box on yellow): yellow header #FDBC02, tin-red actions #A62B16, cream background, olive "Preferred" tag, red "Out" tag, dark-brown ink. Theme color is the yellow. Why: Derek asked the app to use the icon's colors.
@@ -85,5 +86,5 @@ Later: visual lunchbox; v2 items above.
 
 ## Next steps
 
-1. Derek merges PR #8, then installs production on his iPhone (sign in to Vercel once inside the app) and tests in airplane mode.
+1. Derek merges PR #9, then installs production on his iPhone (sign in to Vercel once inside the app) and tests in airplane mode.
 2. v1 done. Then plan the visual lunchbox and v2 (Reminders, second parent with sync on Vercel, multiple kids).

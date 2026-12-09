@@ -4,14 +4,14 @@
   z-index: 1;
   background: var(--color-surface-header);
   box-shadow: 0 1px 0 var(--color-surface-header-track);
-  margin: calc(-1 * var(--space-lg)) calc(-1 * var(--space-md)) var(--space-md);
-  padding: calc(var(--space-md) + env(safe-area-inset-top)) var(--space-md) var(--space-md);
+  margin: calc(-1 * var(--space-lg)) calc(-1 * var(--space-md)) var(--space-sm);
+  padding: calc(var(--space-sm) + env(safe-area-inset-top)) var(--space-md) var(--space-sm);
 }
 
 .app-date {
   font-size: var(--font-size-lg);
   text-align: center;
-  margin: 0 0 var(--space-md);
+  margin: 0 0 var(--space-sm);
 }
 
 .day-tabs {
@@ -42,13 +42,17 @@
   background: var(--color-surface-raised);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-lg);
-  padding: var(--space-md);
-  margin-bottom: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  margin-bottom: var(--space-sm);
 }
 
 .box-title {
-  font-size: var(--font-size-lg);
-  margin: 0 0 var(--space-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  margin: var(--space-xs) 0 0;
 }
 
 .section-row {
@@ -67,7 +71,8 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--space-md);
-  padding: var(--space-sm) 0;
+  padding: calc(var(--space-xs) + var(--space-xs) / 2) 0;
+  min-height: var(--size-tap-min);
   border-top: 1px solid var(--color-border-default);
 }
 
