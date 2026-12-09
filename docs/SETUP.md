@@ -84,4 +84,4 @@ Later: visual lunchbox; v2 items above.
 ## Next steps
 
 1. Derek merges PR #7, then installs production on his iPhone (sign in to Vercel once inside the app) and tests in airplane mode.
-2. v1 done. Then plan the visual lunchbox and v2 (Reminders, second parent with sync on Guardian over Tailscale, multiple kids).
+2. v1 done. Then plan the visual lunchbox and v2 (Reminders, second parent with sync (hosting TBD, likely Vercel), multiple kids).
