@@ -6,6 +6,7 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 Newest first. One line each: what was chosen, and why.
 
+- 2026-12-08: Home Screen icons show the lunch box at ~78% of the icon on matching yellow (maskable ~68%). Why: Derek found the full-bleed art too large.
 - 2026-12-08: Foods header uses a square tin-red + button (labelled "Add food" for screen readers) instead of the text link. Why: Derek's call.
 - 2026-12-08: Palette taken from Derek's app icon (vintage red dino lunch box on yellow): yellow header #FDBC02, tin-red actions #A62B16, cream background, olive "Preferred" tag, red "Out" tag, dark-brown ink. Theme color is the yellow. Why: Derek asked the app to use the icon's colors.
 - 2026-12-08: App icon is Derek's artwork; source kept at `design/app-icon-source.webp`. PNG sizes generated with sips; maskable icon is the art at ~78% on matching yellow so Android's crop doesn't clip it; favicon is a 64px PNG (SVG favicon removed). Note: the PNGs make the offline download ~1 MB on first install.
@@ -78,11 +79,11 @@ Newest first. One line each: what was chosen, and why.
 5. "We're out" plus restock list. Done (PR #4).
 6. Food list editor and bottom nav. Done (PR #5).
 7. Offline and install hardening (PNG icons, iOS home screen). Done (PR #6). Derek to test on iPhone in airplane mode.
-8. App icon and palette from Derek's artwork (PR #7).
+8. App icon and palette from Derek's artwork. Done (PR #7); icon padding (PR #8).
 
 Later: visual lunchbox; v2 items above.
 
 ## Next steps
 
-1. Derek merges PR #7, then installs production on his iPhone (sign in to Vercel once inside the app) and tests in airplane mode.
+1. Derek merges PR #8, then installs production on his iPhone (sign in to Vercel once inside the app) and tests in airplane mode.
 2. v1 done. Then plan the visual lunchbox and v2 (Reminders, second parent with sync on Vercel, multiple kids).
