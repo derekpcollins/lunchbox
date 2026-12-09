@@ -1,0 +1,40 @@
+# Lunchbox
+
+A small mobile-first web app that suggests what goes in each section of a kid's lunch box and snack box every weekday morning, with swaps and an out-of-stock list. Vite + React + TypeScript, installable and offline (PWA), on Vercel.
+
+**Pushes to `main` deploy to production.**
+
+## Structure
+
+- src/: the app (React components, rules engine, storage)
+- src/test/: Vitest unit tests
+- design/tokens.json: all styling values (mirrored as CSS variables in src/index.css)
+- docs/SETUP.md: decision log and plan
+
+## Commands
+
+- `npm run dev`: local dev server
+- `npm run lint`: oxlint
+- `npm test`: unit tests (Vitest)
+- `npm run build`: type-check and production build (also generates the service worker)
+
+## Rules
+
+- Never commit or push to `main`. Always work on a branch and open a PR.
+- Every PR gets a Vercel preview URL (it appears on the PR). Review it before merging.
+- `npm run lint`, `npm test` and `npm run build` must pass before every commit. CI runs the same.
+- Build one plan step per PR (see docs/SETUP.md) and wait for Derek's approval before starting the next.
+- All styling uses tokens from `design/tokens.json`. Never hard-code colours, sizes or spacing.
+- Reuse existing components before creating new ones.
+- Never add a dependency without noting why in `docs/SETUP.md`.
+- Data stays on the device (IndexedDB) in v1. No backend, no network calls at runtime.
+- The suggestion rules (no repeat within a day, max 3x per Mon–Fri week, staples exempt) live in one pure module with unit tests for every rule.
+- Secrets live only in `.env.local` and Vercel. Never commit or print them; `.env.example` lists the names (none yet).
+
+## Workflow
+
+- `docs/SETUP.md` is the decision log: decisions and why, current state, open items, next steps. Read it before setup, infra or planning work, and update it in the same commit as the work.
+
+## Gotchas
+
+- (none yet)
