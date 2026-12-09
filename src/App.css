@@ -308,6 +308,13 @@
 
 .food-row-limit {
   white-space: nowrap;
+  margin-left: auto;
+}
+
+.food-row-chevron {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-muted);
+  margin-left: calc(-1 * var(--space-sm));
 }
 
 .tag {

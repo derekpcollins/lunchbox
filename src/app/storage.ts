@@ -43,3 +43,18 @@ export async function saveData(data: AppData): Promise<void> {
     // Storage unavailable; the app keeps working for this session.
   }
 }
+
+/**
+ * Asks the browser not to clear our data when space runs low or the site
+ * hasn't been visited for a while. Safari also keeps data for apps added to
+ * the Home Screen. Safe to call repeatedly; failure is harmless.
+ */
+export async function requestPersistence(): Promise<boolean> {
+  try {
+    if (!navigator.storage?.persist) return false
+    if (await navigator.storage.persisted()) return true
+    return await navigator.storage.persist()
+  } catch {
+    return false
+  }
+}

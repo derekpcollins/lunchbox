@@ -6,10 +6,11 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   plugins: [
     react(),
-    // Precaches the built app so it loads with no network. Icons are hardened in plan step 7.
+    // Precaches the built app so it loads with no network, and makes it installable.
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg'],
+      // Icons are already covered by workbox.globPatterns below.
+      includeManifestIcons: false,
       manifest: {
         name: 'Lunchbox',
         short_name: 'Lunchbox',
@@ -18,7 +19,19 @@ export default defineConfig({
         background_color: '#FFF8EC',
         display: 'standalone',
         start_url: '/',
-        icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+        scope: '/',
+        orientation: 'portrait',
+        icons: [
+          { src: 'pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        // Cache every built file, icons included, so the whole app works offline.
+        globPatterns: ['**/*.{js,css,html,svg,png}'],
+        navigateFallback: '/index.html',
+        cleanupOutdatedCaches: true,
       },
     }),
   ],

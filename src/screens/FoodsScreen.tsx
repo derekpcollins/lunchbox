@@ -82,6 +82,9 @@ export function FoodsScreen({ lb }: { lb: Lunchbox }) {
               <span className="food-row-limit" aria-label={`Up to ${food.weeklyLimit} days a week`}>
                 {food.weeklyLimit}×/wk
               </span>
+              <span className="food-row-chevron" aria-hidden="true">
+                ›
+              </span>
             </button>
           </li>
         ))}
