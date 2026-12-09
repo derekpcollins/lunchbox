@@ -1,7 +1,8 @@
 import { sameWeek } from './dates'
 import type { DayPlan, Food, Layout, Picks, Section } from './types'
 
-export const WEEKLY_LIMIT = 3
+/** Weekly limit for a new food. */
+export const DEFAULT_WEEKLY_LIMIT = 3
 
 /** Returns a number in [0, 1). Injected so tests can be repeatable. */
 export type Rng = () => number
@@ -61,7 +62,7 @@ export function candidatesFor(section: Section, ctx: DayContext): Food[] {
       food.inStock &&
       food.sectionIds.includes(section.id) &&
       (food.kidIds.length === 0 || food.kidIds.includes(ctx.kidId)) &&
-      (food.staple || (ctx.counts.get(food.id) ?? 0) < WEEKLY_LIMIT),
+      (ctx.counts.get(food.id) ?? 0) < food.weeklyLimit,
   )
 }
 
@@ -84,7 +85,7 @@ export interface SuggestInput {
 /**
  * Suggests one food per section for a day, following every rule:
  * one food per section, only tagged sections, in stock, no repeats within the
- * day, at most WEEKLY_LIMIT packed days per week unless staple, and preferred
+ * day, no more packed days per week than the food's weekly limit, and preferred
  * foods first. Tries hardest-to-fill sections first and backtracks, so it only
  * leaves a section empty (null) when no full valid lunch exists.
  */

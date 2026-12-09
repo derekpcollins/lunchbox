@@ -32,8 +32,8 @@ export interface Food {
   sectionIds: string[]
   /** Kids this food is for. Empty means every kid. */
   kidIds: string[]
-  /** Exempt from the weekly limit (e.g. cashews, the only middle option). */
-  staple: boolean
+  /** Most school days per Mon–Fri week this food can be packed, 1–5 (5 = every day). */
+  weeklyLimit: number
   /** Picked first whenever it's eligible (e.g. fresh berries). */
   preferred: boolean
   inStock: boolean

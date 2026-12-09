@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays } from '../domain/dates'
-import { WEEKLY_LIMIT, layoutSections, seededRng, suggestDay, swapOptions, weeklyCounts } from '../domain/rules'
+import { layoutSections, seededRng, suggestDay, swapOptions, weeklyCounts } from '../domain/rules'
 import { DEFAULT_KID, DEFAULT_LAYOUT, SEED_FOODS } from '../domain/seed'
 import type { DayPlan, Food, Layout } from '../domain/types'
 
@@ -10,7 +10,7 @@ const sections = layoutSections(DEFAULT_LAYOUT)
 const byId = new Map(SEED_FOODS.map((f) => [f.id, f]))
 
 function food(id: string, sectionIds: string[], flags: Partial<Food> = {}): Food {
-  return { id, name: id, sectionIds, kidIds: [], staple: false, preferred: false, inStock: true, ...flags }
+  return { id, name: id, sectionIds, kidIds: [], weeklyLimit: 3, preferred: false, inStock: true, ...flags }
 }
 
 /** Plans and packs Monday to Friday, returning the packed history. */
@@ -45,36 +45,46 @@ describe('suggestDay', () => {
     }
   })
 
-  it(`never packs a non-staple food more than ${WEEKLY_LIMIT} times in a week`, () => {
+  it("never packs a food more than its weekly limit", () => {
     for (let seed = 0; seed < 200; seed++) {
       const history = packWeek(seed)
       const counts = weeklyCounts(history, kidId, addDays(MONDAY, 6))
       for (const [foodId, count] of counts) {
-        if (!byId.get(foodId)!.staple) expect(count).toBeLessThanOrEqual(WEEKLY_LIMIT)
+        expect(count).toBeLessThanOrEqual(byId.get(foodId)!.weeklyLimit)
       }
       // And every day was still a complete lunch.
       for (const plan of history) expect(Object.values(plan.picks)).not.toContain(null)
     }
   })
 
-  it('lets staples be packed every day', () => {
+  it('lets a food with a limit of 5 be packed every day', () => {
     const counts = weeklyCounts(packWeek(1), kidId, addDays(MONDAY, 6))
     expect(counts.get('cashews')).toBe(5)
   })
 
+  it('always fills the little side with fresh berries when either kind is in stock', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const onlyStrawberries = SEED_FOODS.map((f) => (f.id === 'raspberries' ? { ...f, inStock: false } : f))
+      expect(packWeek(seed, onlyStrawberries).map((p) => p.picks['snack-little'])).toEqual(Array(5).fill('strawberries'))
+      for (const plan of packWeek(seed)) expect(['raspberries', 'strawberries']).toContain(plan.picks['snack-little'])
+    }
+  })
+
   it('picks preferred foods first until they hit the weekly limit', () => {
-    const history = packWeek(7)
-    const little = history.map((p) => p.picks['snack-little'])
-    expect(little.slice(0, 3)).toEqual(['berries', 'berries', 'berries'])
-    expect(little.slice(3)).not.toContain('berries')
+    const foods = [
+      ...SEED_FOODS.filter((f) => f.id !== 'strawberries'),
+    ].map((f) => (f.id === 'raspberries' ? { ...f, weeklyLimit: 3 } : f))
+    const little = packWeek(7, foods).map((p) => p.picks['snack-little'])
+    expect(little.slice(0, 3)).toEqual(['raspberries', 'raspberries', 'raspberries'])
+    expect(little.slice(3)).not.toContain('raspberries')
   })
 
   it('skips foods that are out of stock', () => {
-    const foods = SEED_FOODS.map((f) => (f.id === 'uncrustable' || f.id === 'berries' ? { ...f, inStock: false } : f))
+    const foods = SEED_FOODS.map((f) => (f.id === 'uncrustable' || f.id === 'raspberries' ? { ...f, inStock: false } : f))
     for (let seed = 0; seed < 100; seed++) {
       const picks = suggestDay({ layout: DEFAULT_LAYOUT, foods, history: [], kidId, date: MONDAY, rng: seededRng(seed) })
       expect(Object.values(picks)).not.toContain('uncrustable')
-      expect(Object.values(picks)).not.toContain('berries')
+      expect(Object.values(picks)).not.toContain('raspberries')
     }
   })
 
@@ -158,6 +168,6 @@ describe('swapOptions', () => {
 
   it('lists preferred foods first', () => {
     const options = swapOptions({ ...input, picks: { 'snack-little': 'fd-blueberries' } }, 'snack-little')
-    expect(options[0].id).toBe('berries')
+    expect(options.slice(0, 2).map((f) => f.id).sort()).toEqual(['raspberries', 'strawberries'])
   })
 })

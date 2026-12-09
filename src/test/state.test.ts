@@ -14,7 +14,7 @@ function validRestOfDay() {
     'lunch-bottom-left': 'granola-bar',
     'lunch-middle': 'cashews',
     'snack-large': 'veggie-straws',
-    'snack-little': 'berries',
+    'snack-little': 'raspberries',
   }
 }
 const empty: AppData = { foods: SEED_FOODS, plans: [] }

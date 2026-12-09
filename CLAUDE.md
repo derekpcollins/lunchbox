@@ -28,7 +28,7 @@ A small mobile-first web app that suggests what goes in each section of a kid's 
 - Reuse existing components before creating new ones.
 - Never add a dependency without noting why in `docs/SETUP.md`.
 - Data stays on the device (IndexedDB) in v1. No backend, no network calls at runtime.
-- The suggestion rules (no repeat within a day, max 3x per Mon–Fri week, staples exempt) live in one pure module with unit tests for every rule.
+- The suggestion rules (no repeat within a day, per-food weekly limit of 1–5 per Mon–Fri week, preferred first) live in one pure module with unit tests for every rule.
 - Secrets live only in `.env.local` and Vercel. Never commit or print them; `.env.example` lists the names (none yet).
 
 ## Workflow
