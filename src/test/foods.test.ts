@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { deleteFood, ensurePlan, findPlan, foodErrors, freshData, migrateSeed, newFoodId, saveFood, type AppData } from '../app/state'
-import { seededRng } from '../domain/rules'
+import { sectionOptions, seededRng } from '../domain/rules'
 import { DEFAULT_KID, DEFAULT_LAYOUT, SEED_FOODS, SEED_VERSION } from '../domain/seed'
 import type { Food } from '../domain/types'
 
@@ -93,5 +93,70 @@ describe('saving and deleting foods', () => {
     expect(after.foods.some((f) => f.id === top)).toBe(false)
     expect(findPlan(after, kidId, TUESDAY)!.picks['lunch-top']).not.toBe(top)
     expect(findPlan(after, kidId, TUESDAY)!.picks['lunch-top']).toBeTruthy()
+  })
+})
+
+describe("don't pair", () => {
+  const strawberriesAndBlueberries = (picks: Record<string, string | null>) =>
+    Object.values(picks).includes('fd-strawberries') && Object.values(picks).includes('fd-blueberries')
+
+  it('never suggests freeze-dried strawberries and blueberries on the same day', () => {
+    // Make them the only fruit for both sections so the rule is really tested.
+    const foods = SEED_FOODS.map((f) =>
+      ['apples', 'raspberries', 'strawberries'].includes(f.id) ? { ...f, inStock: false } : f,
+    )
+    for (let seed = 0; seed < 200; seed++) {
+      const data = ensurePlan({ foods, plans: [] }, ctx(seed), TUESDAY)
+      const picks = findPlan(data, kidId, TUESDAY)!.picks
+      expect(strawberriesAndBlueberries(picks)).toBe(false)
+      // One of the two fruit sections is left empty instead of breaking the rule.
+      expect([picks['lunch-top'], picks['snack-little']]).toContain(null)
+    }
+  })
+
+  it('tap-to-cycle skips a food that clashes with the rest of the day', () => {
+    const picks = { 'lunch-top': 'fd-strawberries', 'snack-little': 'raspberries' }
+    const input = { layout: DEFAULT_LAYOUT, foods: SEED_FOODS, history: [], kidId, date: TUESDAY, picks }
+    const options = sectionOptions(input, 'snack-little').map((f) => f.id)
+    expect(options).not.toContain('fd-blueberries')
+    expect(options).toContain('raspberries')
+  })
+
+  it('re-picks a saved day that now clashes', () => {
+    const data: AppData = {
+      foods: SEED_FOODS,
+      plans: [{ date: TUESDAY, kidId, picks: { 'lunch-top': 'fd-strawberries', 'snack-little': 'fd-blueberries' } }],
+    }
+    const picks = findPlan(ensurePlan(data, ctx(3), TUESDAY), kidId, TUESDAY)!.picks
+    expect(strawberriesAndBlueberries(picks)).toBe(false)
+    expect(picks['lunch-top']).toBe('fd-strawberries')
+  })
+
+  it('adds the pairing to older saved data, both ways, keeping edits', () => {
+    const old: AppData = {
+      foods: SEED_FOODS.map(({ avoidWith: _a, ...f }) => (f.id === 'apples' ? { ...f, name: 'Apple slices' } : f)),
+      plans: [],
+      seedVersion: 2,
+    }
+    const migrated = migrateSeed(old)
+    const byId = new Map(migrated.foods.map((f) => [f.id, f]))
+    expect(byId.get('fd-strawberries')!.avoidWith).toEqual(['fd-blueberries'])
+    expect(byId.get('fd-blueberries')!.avoidWith).toEqual(['fd-strawberries'])
+    expect(byId.get('apples')!.name).toBe('Apple slices')
+  })
+
+  it('keeps pairings two-way when edited, and cleans up on delete', () => {
+    let data = freshData()
+    const apples = data.foods.find((f) => f.id === 'apples')!
+    data = saveFood(data, ctx(), { ...apples, avoidWith: ['berries-none', 'raspberries'] })
+    const byId = () => new Map(data.foods.map((f) => [f.id, f]))
+    expect(byId().get('apples')!.avoidWith).toEqual(['raspberries'])
+    expect(byId().get('raspberries')!.avoidWith).toContain('apples')
+
+    data = saveFood(data, ctx(), { ...byId().get('apples')!, avoidWith: [] })
+    expect(byId().get('raspberries')!.avoidWith).not.toContain('apples')
+
+    data = deleteFood(data, ctx(), 'fd-blueberries')
+    expect(byId().get('fd-strawberries')!.avoidWith).toEqual([])
   })
 })

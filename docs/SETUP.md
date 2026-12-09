@@ -6,6 +6,8 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 Newest first. One line each: what was chosen, and why.
 
+- 2026-12-08: "Not on the same day as" pairing rule per food (`avoidWith`, kept two-way). Seeded: freeze-dried strawberries and freeze-dried blueberries never in the same day; older saved data gets it via `SEED_PAIRINGS` (seed v3). Editable in the food editor. If no valid pairing exists, a section is left empty rather than breaking the rule. Why: Derek asked; a general rule beats a one-off.
+- 2026-12-08: Keep the "Small treat" food. Why: Derek's call.
 - 2026-12-08: Compact Lunch screen: box names are small uppercase labels, tighter header and card padding, rows ~54px (min 44px). Lunch and snack box fit on a 375×812 screen with ~160px spare, enough for the iPhone notch and home bar in the Home Screen app. Why: Derek wants it all on one screen without scrolling.
 - 2026-12-08: Home Screen icons show the lunch box at ~78% of the icon on matching yellow (maskable ~68%). Why: Derek found the full-bleed art too large.
 - 2026-12-08: Foods header uses a square tin-red + button (labelled "Add food" for screen readers) instead of the text link. Why: Derek's call.
@@ -49,7 +51,7 @@ Newest first. One line each: what was chosen, and why.
 ## Rules as specified
 
 - One food per section. A food can only go in sections it's tagged for.
-- No food twice in one day (across lunch and snack box).
+- No food twice in one day (across lunch and snack box), and no two foods marked "not on the same day".
 - No food more than its weekly limit (default 3, max 5) per Mon–Fri week; a day counts once it's over (earlier days count toward later ones).
 - Out-of-stock foods are skipped until restocked.
 
@@ -68,7 +70,6 @@ Newest first. One line each: what was chosen, and why.
 
 ## Open items
 
-- "Small treat" placeholder: keep or delete in the Foods editor (Derek).
 - More foods to come: will be added through the editor (step 6).
 
 ## Plan (v1, one PR per step, approval between steps)
@@ -86,5 +87,5 @@ Later: visual lunchbox; v2 items above.
 
 ## Next steps
 
-1. Derek merges PR #9, then installs production on his iPhone (sign in to Vercel once inside the app) and tests in airplane mode.
+1. Derek merges PR #10, then installs production on his iPhone (sign in to Vercel once inside the app) and tests in airplane mode.
 2. v1 done. Then plan the visual lunchbox and v2 (Reminders, second parent with sync on Vercel, multiple kids).

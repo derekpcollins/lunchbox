@@ -41,6 +41,7 @@ export function FoodsScreen({ lb }: { lb: Lunchbox }) {
       name: '',
       sectionIds: [],
       kidIds: [],
+      avoidWith: [],
       weeklyLimit: DEFAULT_WEEKLY_LIMIT,
       preferred: false,
       inStock: true,

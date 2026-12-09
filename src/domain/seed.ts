@@ -30,7 +30,7 @@ export const DEFAULT_LAYOUT: Layout = {
 export const DEFAULT_KID: Kid = { id: 'kid-1', name: 'Kid', layoutId: DEFAULT_LAYOUT.id }
 
 function food(id: string, name: string, sectionIds: string[], flags: Partial<Food> = {}): Food {
-  return { id, name, sectionIds, kidIds: [], weeklyLimit: DEFAULT_WEEKLY_LIMIT, preferred: false, inStock: true, ...flags }
+  return { id, name, sectionIds, kidIds: [], weeklyLimit: DEFAULT_WEEKLY_LIMIT, preferred: false, inStock: true, avoidWith: [], ...flags }
 }
 
 export const SEED_FOODS: Food[] = [
@@ -39,8 +39,8 @@ export const SEED_FOODS: Food[] = [
   food('noodles', 'Noodles', ['lunch-main']),
   food('ritz-pb', 'Ritz with peanut butter', ['lunch-main']),
   // Fruit
-  food('fd-strawberries', 'Freeze-dried strawberries', ['lunch-top', 'snack-little']),
-  food('fd-blueberries', 'Freeze-dried blueberries', ['lunch-top', 'snack-little']),
+  food('fd-strawberries', 'Freeze-dried strawberries', ['lunch-top', 'snack-little'], { avoidWith: ['fd-blueberries'] }),
+  food('fd-blueberries', 'Freeze-dried blueberries', ['lunch-top', 'snack-little'], { avoidWith: ['fd-strawberries'] }),
   food('apples', 'Cut-up apples', ['lunch-top']),
   // Fresh berries: picked first when in stock; usually only one kind is on hand, so up to every day.
   food('raspberries', 'Fresh raspberries', ['snack-little'], { preferred: true, weeklyLimit: 5 }),
@@ -61,7 +61,7 @@ export const SEED_FOODS: Food[] = [
 ]
 
 /** Bump when foods are added to SEED_FOODS, and list them below. */
-export const SEED_VERSION = 2
+export const SEED_VERSION = 3
 
 /**
  * Seed foods added after the first release, by the seed version that added
@@ -70,4 +70,12 @@ export const SEED_VERSION = 2
  */
 export const SEED_ADDITIONS: Record<number, string[]> = {
   2: ['chocolate-chips'],
+}
+
+/**
+ * "Don't pair" rules added after release, by seed version. Applied once to
+ * older saved data, only between foods the device still has.
+ */
+export const SEED_PAIRINGS: Record<number, [string, string][]> = {
+  3: [['fd-strawberries', 'fd-blueberries']],
 }

@@ -407,6 +407,30 @@
   outline-offset: 1px;
 }
 
+.disclosure summary {
+  cursor: pointer;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 var(--space-sm);
+}
+
+.disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure summary::after {
+  content: '›';
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--color-text-muted);
+  transition: transform 0.15s;
+}
+
+.disclosure[open] summary::after {
+  transform: rotate(90deg);
+}
+
 .check-group {
   display: grid;
   gap: var(--space-xs);
