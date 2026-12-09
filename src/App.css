@@ -2,7 +2,8 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--color-surface-default);
+  background: var(--color-surface-header);
+  box-shadow: 0 1px 0 var(--color-surface-header-track);
   margin: calc(-1 * var(--space-lg)) calc(-1 * var(--space-md)) var(--space-md);
   padding: calc(var(--space-md) + env(safe-area-inset-top)) var(--space-md) var(--space-md);
 }
@@ -18,7 +19,7 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--space-xs);
   padding: var(--space-xs);
-  background: var(--color-border-default);
+  background: var(--color-surface-header-track);
   border-radius: var(--radius-pill);
 }
 
@@ -248,7 +249,7 @@
   background: none;
   border: 0;
   min-height: var(--size-tap-min);
-  color: var(--color-action-primary);
+  color: var(--color-text-default);
   cursor: pointer;
 }
 
@@ -324,13 +325,13 @@
   border-radius: var(--radius-pill);
   font-size: var(--font-size-sm);
   font-weight: 400;
-  background: var(--color-surface-success);
-  color: var(--color-action-primary);
+  background: var(--color-surface-preferred);
+  color: var(--color-tag-preferred);
 }
 
 .tag--out {
-  background: var(--color-border-default);
-  color: var(--color-text-warning);
+  background: var(--color-surface-out);
+  color: var(--color-tag-out);
 }
 
 /* Form */
