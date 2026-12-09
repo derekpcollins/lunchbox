@@ -6,6 +6,9 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 Newest first. One line each: what was chosen, and why.
 
+- 2026-12-08: Each day's suggestion is saved when first shown, so it doesn't change on reload. Opening an unpacked day re-checks it and re-picks only sections that now break a rule (e.g. after another day was packed). Packed days never change; "Unpack" undoes Pack it. Why: stable plans, and the 3x limit holds even when you plan ahead.
+- 2026-12-08: Day tabs show the current school day and the next one ("Today"/"Tomorrow", or "Monday" on Fridays and weekends). Why: covers planning the night before.
+- 2026-12-08: IndexedDB through a ~40-line wrapper in `src/app/storage.ts` (no dependency); falls back to memory if storage is blocked. Plans older than 8 weeks are pruned. Why: tiny need, no extra package.
 - 2026-12-08: Rules engine in `src/domain/rules.ts` is pure (injected RNG) and searches with backtracking, hardest section first. Why: it only leaves a section empty when no valid full lunch exists, and tests are repeatable.
 - 2026-12-08: Weeks run Monday to Sunday; only packed days count; re-planning a day doesn't count against itself. Why: matches "3x per school week" and lets you reshuffle freely.
 - 2026-12-08: "Preferred" foods (fresh berries) are picked first while in stock and under the weekly limit. Why: Derek said yes; berries are capped at 3x like anything not marked staple.
@@ -49,14 +52,14 @@ Newest first. One line each: what was chosen, and why.
 
 - Cashews as a staple vs. adding more middle foods: Derek to decide (seeded as staple for now).
 - Specific bottom-left treats: Derek to list (seeded as "Small treat").
-- Should fresh berries also be exempt from the weekly limit? Derek to decide (capped at 3x for now).
+- Should fresh berries also be exempt from the weekly limit? Derek to decide (capped at 3x for now; recommended: exempt).
 - More foods to come: will be added through the editor (step 6).
 
 ## Plan (v1, one PR per step, approval between steps)
 
 1. Repo setup. Done (PR #1).
-2. Data model and rules engine with unit tests (PR #2).
-3. Today/Tomorrow screen: Shuffle and Pack it.
+2. Data model and rules engine with unit tests. Done (PR #2).
+3. Today/Tomorrow screen: Shuffle and Pack it (PR #3).
 4. Swap sheet.
 5. "We're out" plus restock list.
 6. Food list editor.
@@ -66,5 +69,5 @@ Later: visual lunchbox; v2 items above.
 
 ## Next steps
 
-1. Derek reviews and merges PR #2.
-2. Build step 3: Today/Tomorrow screen with on-device storage.
+1. Derek reviews and merges PR #3.
+2. Build step 4: swap sheet (tap a section to pick a different food).

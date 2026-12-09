@@ -55,3 +55,19 @@ export function nextSchoolDay(date: string): string {
 export function schoolDayOnOrAfter(date: string): string {
   return isSchoolDay(date) ? date : nextSchoolDay(date)
 }
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** "Today", "Tomorrow", or the weekday name, relative to `today`. */
+export function dayLabel(date: string, today: string): string {
+  if (date === today) return 'Today'
+  if (date === addDays(today, 1)) return 'Tomorrow'
+  return WEEKDAYS[weekday(date)]
+}
+
+/** e.g. "Tuesday, Dec 8". */
+export function longDate(date: string): string {
+  const [, m, d] = date.split('-').map(Number)
+  return `${WEEKDAYS[weekday(date)]}, ${MONTHS[m - 1]} ${d}`
+}

@@ -4,6 +4,11 @@
   --color-text-default: #1f2421;
   --color-text-muted: #5b635e;
   --color-surface-default: #fff8ec;
+  --color-surface-raised: #ffffff;
+  --color-surface-success: #e3f1ea;
+  --color-action-on-primary: #ffffff;
+  --color-border-default: #eadfcb;
+  --color-text-warning: #9a5b13;
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
@@ -11,6 +16,7 @@
   --space-xl: 48px;
   --radius-sm: 4px;
   --radius-md: 8px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
   --font-family-base: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-size-sm: 14px;
