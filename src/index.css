@@ -9,6 +9,7 @@
   --color-action-on-primary: #ffffff;
   --color-border-default: #eadfcb;
   --color-text-warning: #9a5b13;
+  --color-overlay-default: rgb(31 36 33 / 0.4);
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;

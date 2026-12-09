@@ -70,6 +70,22 @@ export function cycleFood(data: AppData, ctx: PlanContext, date: string, section
   return { ...data, plans: upsert(data.plans, { ...plan, picks: { ...plan.picks, [sectionId]: next } }) }
 }
 
+/**
+ * Marks a food in or out of stock. Marking it out re-picks that food's
+ * section on `date` right away; other days are re-checked when opened.
+ */
+export function setInStock(data: AppData, ctx: PlanContext, foodId: string, inStock: boolean, date?: string): AppData {
+  const food = data.foods.find((f) => f.id === foodId)
+  if (!food || food.inStock === inStock) return data
+  const next = { ...data, foods: data.foods.map((f) => (f.id === foodId ? { ...f, inStock } : f)) }
+  return date && !inStock ? ensurePlan(next, ctx, date) : next
+}
+
+/** Foods marked out, A to Z. */
+export function outOfStock(data: AppData): Food[] {
+  return data.foods.filter((f) => !f.inStock).sort((a, b) => a.name.localeCompare(b.name))
+}
+
 /** Drops plans older than 8 weeks; the weekly limit only needs the current week. */
 export function prunePlans(data: AppData, today: string): AppData {
   const cutoff = addDays(weekStart(today), -56)
