@@ -4,6 +4,8 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 ## Decisions
 
+- 2026-12-09: Production is public at https://lunchbox-murex.vercel.app so Derek's wife can open it without a Vercel account. Previews and per-deployment URLs (including lunchbox-derek-p-collins-projects.vercel.app) still need a Vercel login (Vercel "Standard Protection", `all_except_custom_domains`; no setting change was needed). Why: Derek asked; the app holds no secrets and all data stays on each device.
+
 - 2026-12-09: Lunch screen draws the boxes like the real ones (visual lunchbox). Built first as an experiment on its own branch; Derek tried it and chose to keep it. Each box can carry an optional picture layout (`visual` on `Box`: CSS grid areas named by section id, measured from Derek's photos); boxes without one fall back to the list. Tap and press-and-hold work the same. Box labels are hidden on screen (kept for screen readers) since the shapes make each box obvious. The list stays as the fallback for layouts without a picture (e.g. a second kid's box in v2). Why: faster to read at a glance and matches what's packed.
 
 Newest first. One line each: what was chosen, and why.
@@ -15,7 +17,7 @@ Newest first. One line each: what was chosen, and why.
 - 2026-12-08: Foods header uses a square tin-red + button (labelled "Add food" for screen readers) instead of the text link. Why: Derek's call.
 - 2026-12-08: Palette taken from Derek's app icon (vintage red dino lunch box on yellow): yellow header #FDBC02, tin-red actions #A62B16, cream background, olive "Preferred" tag, red "Out" tag, dark-brown ink. Theme color is the yellow. Why: Derek asked the app to use the icon's colors.
 - 2026-12-08: App icon is Derek's artwork; source kept at `design/app-icon-source.webp`. PNG sizes generated with sips; maskable icon is the art at ~78% on matching yellow so Android's crop doesn't clip it; favicon is a 64px PNG (SVG favicon removed). Note: the PNGs make the offline download ~1 MB on first install.
-- 2026-12-08: Hosting stays on Vercel, and Vercel login protection stays on for production too. Derek signs in once inside the installed Home Screen app. Why: Derek's call; keeps it private. Guardian/Tailscale hosting dropped entirely (Derek: unnecessary).
+- 2026-12-08: (Superseded 2026-12-09: production is public.) Hosting stays on Vercel, and Vercel login protection stays on for production too. Derek signs in once inside the installed Home Screen app. Why: Derek's call; keeps it private. Guardian/Tailscale hosting dropped entirely (Derek: unnecessary).
 - 2026-12-08: App asks the browser for persistent storage on load. Why: Safari can clear a website's data after ~7 days without a visit; installing to the Home Screen avoids that, and persist() helps elsewhere.
 - 2026-12-08: Icons: PNGs in `public/` (pwa-192, pwa-512, maskable-512, apple-touch-icon 180) rendered from the SVG with macOS Quick Look + sips, no new dependency. iOS meta tags for standalone mode. Service worker precaches every built file (10 entries) with an index.html fallback. Why: installable on iPhone and fully offline.
 - 2026-12-08: Food rows on the Foods screen show a › chevron. Why: Derek didn't find editing; standard iOS sign that a row opens something.
@@ -46,7 +48,7 @@ Newest first. One line each: what was chosen, and why.
 ## Current state
 
 - Repo: derekpcollins/lunchbox (private), default branch `main`, protected (PR required, enforce for admins, no force-push or deletion, CI `build` required once it has run), auto-delete merged branches.
-- Hosting: Vercel project `lunchbox` (production: lunchbox-derek-p-collins-projects.vercel.app), previews on every branch, Vercel login protection on all deployments.
+- Hosting: Vercel project `lunchbox`. Public production URL: https://lunchbox-murex.vercel.app. Previews on every branch; previews and per-deployment URLs require a Vercel login.
 - Secrets needed (names only): none.
 - Build and tests: `npm run lint`, `npm test`, `npm run build`.
 
