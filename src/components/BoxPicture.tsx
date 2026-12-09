@@ -16,7 +16,7 @@ export function BoxPicture({ box, picks, foodsById, optionCounts, onCycle, onLon
   const { look, columns, rows, areas, aspect } = box.visual
   return (
     <section className="box-picture" aria-labelledby={`box-${box.id}`}>
-      <h2 className="box-title" id={`box-${box.id}`}>
+      <h2 className="visually-hidden" id={`box-${box.id}`}>
         {box.name}
       </h2>
       <div className={`tray tray--${look}`}>

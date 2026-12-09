@@ -38,9 +38,9 @@ export const DEFAULT_LAYOUT: Layout = {
       // Measured from a photo of the blue and green snack box.
       visual: {
         look: 'snack',
-        columns: '32fr 68fr',
+        columns: '68fr 32fr',
         rows: '1fr',
-        areas: ['snack-little snack-large'],
+        areas: ['snack-large snack-little'],
         aspect: 1.6,
       },
     },
