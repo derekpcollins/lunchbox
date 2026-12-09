@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { localToday } from '../domain/dates'
 import { DEFAULT_KID, DEFAULT_LAYOUT, SEED_FOODS } from '../domain/seed'
-import { ensurePlan, plannableDays, prunePlans, setPacked, shufflePlan, type AppData, type PlanContext } from './state'
+import { cycleFood, ensurePlan, plannableDays, prunePlans, type AppData, type PlanContext } from './state'
 import { loadData, saveData } from './storage'
 
 const ctx: PlanContext = { layout: DEFAULT_LAYOUT, kidId: DEFAULT_KID.id }
@@ -15,9 +15,7 @@ export function useLunchbox() {
     let cancelled = false
     loadData().then((saved) => {
       if (cancelled) return
-      let next: AppData = saved ?? { foods: SEED_FOODS, plans: [] }
-      next = prunePlans(next, today)
-      setData(next)
+      setData(prunePlans(saved ?? { foods: SEED_FOODS, plans: [] }, today))
     })
     return () => {
       cancelled = true
@@ -34,21 +32,10 @@ export function useLunchbox() {
   }, [])
 
   const ensure = useCallback((date: string) => update((d) => ensurePlan(d, ctx, date)), [update])
-  const shuffle = useCallback((date: string) => update((d) => shufflePlan(d, ctx, date)), [update])
-  const pack = useCallback(
-    (date: string, packed: boolean) => update((d) => setPacked(d, ctx.kidId, date, packed)),
+  const cycle = useCallback(
+    (date: string, sectionId: string) => update((d) => cycleFood(d, ctx, date, sectionId)),
     [update],
   )
 
-  return {
-    loaded: data !== null,
-    data,
-    today,
-    days,
-    layout: ctx.layout,
-    kidId: ctx.kidId,
-    ensure,
-    shuffle,
-    pack,
-  }
+  return { loaded: data !== null, data, today, days, layout: ctx.layout, kidId: ctx.kidId, ensure, cycle }
 }

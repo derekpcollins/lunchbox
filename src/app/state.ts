@@ -1,5 +1,5 @@
 import { addDays, nextSchoolDay, schoolDayOnOrAfter, weekStart } from '../domain/dates'
-import { candidatesFor, layoutSections, suggestDay, weeklyCounts, type Rng } from '../domain/rules'
+import { candidatesFor, layoutSections, nextFood, suggestDay, weeklyCounts, type Rng } from '../domain/rules'
 import type { DayPlan, Food, Layout, Picks } from '../domain/types'
 
 export interface AppData {
@@ -28,12 +28,7 @@ function upsert(plans: DayPlan[], plan: DayPlan): DayPlan[] {
   return [...rest, plan].sort((a, b) => a.date.localeCompare(b.date))
 }
 
-function suggest(data: AppData, ctx: PlanContext, date: string): DayPlan {
-  const picks = suggestDay({ layout: ctx.layout, foods: data.foods, history: data.plans, kidId: ctx.kidId, date, rng: ctx.rng })
-  return { date, kidId: ctx.kidId, picks, packed: false }
-}
-
-/** Picks in an unpacked plan that still follow every rule, given what's packed now. */
+/** Picks in a plan that still follow every rule, given the earlier days of the week. */
 function stillValid(data: AppData, ctx: PlanContext, plan: DayPlan): Picks {
   const counts = weeklyCounts(data.plans, ctx.kidId, plan.date)
   const valid: Picks = {}
@@ -51,31 +46,28 @@ function stillValid(data: AppData, ctx: PlanContext, plan: DayPlan): Picks {
 
 /**
  * Makes sure the day has a valid suggestion: creates one if missing (so it
- * stays put across reloads), and for an unpacked day re-picks only the
- * sections that broke a rule since it was made (e.g. another day got packed).
- * Packed days are never changed.
+ * stays put across reloads), otherwise re-picks only the sections that broke
+ * a rule since it was made (e.g. an earlier day was changed).
  */
 export function ensurePlan(data: AppData, ctx: PlanContext, date: string): AppData {
   const existing = findPlan(data, ctx.kidId, date)
-  if (!existing) return { ...data, plans: upsert(data.plans, suggest(data, ctx, date)) }
-  if (existing.packed) return data
-  const keep = stillValid(data, ctx, existing)
-  const complete = layoutSections(ctx.layout).every((s) => keep[s.id] !== undefined)
-  if (complete) return data
-  const picks = suggestDay({ layout: ctx.layout, foods: data.foods, history: data.plans, kidId: ctx.kidId, date, rng: ctx.rng, keep })
-  return { ...data, plans: upsert(data.plans, { ...existing, picks }) }
+  if (existing) {
+    const keep = stillValid(data, ctx, existing)
+    if (layoutSections(ctx.layout).every((s) => keep[s.id] !== undefined)) return data
+    const picks = suggestDay({ layout: ctx.layout, foods: data.foods, history: data.plans, kidId: ctx.kidId, date, rng: ctx.rng, keep })
+    return { ...data, plans: upsert(data.plans, { ...existing, picks }) }
+  }
+  const picks = suggestDay({ layout: ctx.layout, foods: data.foods, history: data.plans, kidId: ctx.kidId, date, rng: ctx.rng })
+  return { ...data, plans: upsert(data.plans, { date, kidId: ctx.kidId, picks }) }
 }
 
-/** Replaces the day's suggestion with a fresh one. Packed days are left alone. */
-export function shufflePlan(data: AppData, ctx: PlanContext, date: string): AppData {
-  if (findPlan(data, ctx.kidId, date)?.packed) return data
-  return { ...data, plans: upsert(data.plans, suggest(data, ctx, date)) }
-}
-
-export function setPacked(data: AppData, kidId: string, date: string, packed: boolean): AppData {
-  const plan = findPlan(data, kidId, date)
+/** Moves one section to its next valid food, wrapping back to the original. */
+export function cycleFood(data: AppData, ctx: PlanContext, date: string, sectionId: string): AppData {
+  const plan = findPlan(data, ctx.kidId, date)
   if (!plan) return data
-  return { ...data, plans: upsert(data.plans, { ...plan, packed }) }
+  const next = nextFood({ layout: ctx.layout, foods: data.foods, history: data.plans, kidId: ctx.kidId, date, picks: plan.picks }, sectionId)
+  if (!next || next === plan.picks[sectionId]) return data
+  return { ...data, plans: upsert(data.plans, { ...plan, picks: { ...plan.picks, [sectionId]: next } }) }
 }
 
 /** Drops plans older than 8 weeks; the weekly limit only needs the current week. */

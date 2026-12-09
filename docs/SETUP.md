@@ -6,12 +6,15 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 Newest first. One line each: what was chosen, and why.
 
+- 2026-12-08: No Pack it button. A day counts toward the weekly limit once it's over: earlier school days in the same week count, later ones never limit earlier ones. Saved data key bumped to `data-v3`. Why: Derek packs the box himself and doesn't want a button.
+- 2026-12-08: No whole-day Shuffle. Tapping a section cycles to its next valid food in a fixed order (preferred first, then A to Z) and wraps back to the original; single-option sections don't change. Why: Derek wants per-food control. This replaces the planned swap sheet (step 4).
+- 2026-12-08: Header is just the centered date plus the Today/Tomorrow tabs, sticky. Why: Derek's call; app name isn't needed on screen.
 - 2026-12-08: Per-food weekly limit (1–5, default 3) replaces the staple flag. Cashews 5; fresh raspberries and fresh strawberries are separate preferred foods with limit 5. Saved data key bumped to `data-v2` (preview devices start fresh). Why: Derek wants berries up to daily since usually only one kind is on hand; one setting covers both cases.
-- 2026-12-08: Each day's suggestion is saved when first shown, so it doesn't change on reload. Opening an unpacked day re-checks it and re-picks only sections that now break a rule (e.g. after another day was packed). Packed days never change; "Unpack" undoes Pack it. Why: stable plans, and the 3x limit holds even when you plan ahead.
+- 2026-12-08: Each day's suggestion is saved when first shown, so it doesn't change on reload. Opening a day re-checks it and re-picks only sections that now break a rule (e.g. after an earlier day changed). Why: stable plans, and limits hold even when you plan ahead. (Pack it/Unpack later removed.)
 - 2026-12-08: Day tabs show the current school day and the next one ("Today"/"Tomorrow", or "Monday" on Fridays and weekends). Why: covers planning the night before.
 - 2026-12-08: IndexedDB through a ~40-line wrapper in `src/app/storage.ts` (no dependency); falls back to memory if storage is blocked. Plans older than 8 weeks are pruned. Why: tiny need, no extra package.
 - 2026-12-08: Rules engine in `src/domain/rules.ts` is pure (injected RNG) and searches with backtracking, hardest section first. Why: it only leaves a section empty when no valid full lunch exists, and tests are repeatable.
-- 2026-12-08: Weeks run Monday to Sunday; only packed days count; re-planning a day doesn't count against itself. Why: matches "3x per school week" and lets you reshuffle freely.
+- 2026-12-08: Weeks run Monday to Sunday; re-planning a day doesn't count against itself. Why: matches "3x per school week". ("Only packed days count" later replaced by "a day counts once it's over".)
 - 2026-12-08: "Preferred" foods (fresh berries) are picked first while in stock and under the weekly limit. Why: Derek said yes. (Limit part superseded by per-food limits.)
 - 2026-12-08: Freeze-dried fruit is two foods (strawberries, blueberries). Why: they're stocked separately, so both can appear on the same day.
 - 2026-12-08: (Staple part superseded by per-food limits.) Cashews seeded as a staple and treats as a generic "Small treat" until Derek decides. Why: cashews is the only middle option; both are easy to change in the editor (step 6).
@@ -33,7 +36,7 @@ Newest first. One line each: what was chosen, and why.
 
 - One food per section. A food can only go in sections it's tagged for.
 - No food twice in one day (across lunch and snack box).
-- No food more than its weekly limit (default 3, max 5) per Mon–Fri week; only packed lunches count.
+- No food more than its weekly limit (default 3, max 5) per Mon–Fri week; a day counts once it's over (earlier days count toward later ones).
 - Out-of-stock foods are skipped until restocked.
 
 ## Layout (lunch box)
@@ -53,14 +56,15 @@ Newest first. One line each: what was chosen, and why.
 
 - Specific bottom-left treats: Derek to list (seeded as "Small treat").
 - More foods to come: will be added through the editor (step 6).
+- How to mark a food "out" now that tap cycles: recommended long-press on the row. Waiting on Derek.
 
 ## Plan (v1, one PR per step, approval between steps)
 
 1. Repo setup. Done (PR #1).
 2. Data model and rules engine with unit tests. Done (PR #2).
-3. Today/Tomorrow screen: Shuffle and Pack it (PR #3).
-4. Swap sheet.
-5. "We're out" plus restock list.
+3. Today/Tomorrow screen with tap-to-cycle per section (PR #3).
+4. (Folded into step 3: tap to cycle replaces the swap sheet.)
+5. "We're out" plus restock list. Needs a gesture decision (see open items).
 6. Food list editor.
 7. Offline and install hardening (PNG icons, iOS home screen), tested in airplane mode.
 
@@ -69,4 +73,4 @@ Later: visual lunchbox; v2 items above.
 ## Next steps
 
 1. Derek reviews and merges PR #3.
-2. Build step 4: swap sheet (tap a section to pick a different food).
+2. Build step 5: "We're out" plus restock list.

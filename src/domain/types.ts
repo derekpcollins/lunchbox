@@ -48,6 +48,4 @@ export interface DayPlan {
   date: string
   kidId: string
   picks: Picks
-  /** Only packed days count toward the weekly limit. */
-  packed: boolean
 }

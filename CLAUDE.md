@@ -1,6 +1,6 @@
 # Lunchbox
 
-A small mobile-first web app that suggests what goes in each section of a kid's lunch box and snack box every weekday morning, with swaps and an out-of-stock list. Vite + React + TypeScript, installable and offline (PWA), on Vercel.
+A small mobile-first web app that suggests what goes in each section of a kid's lunch box and snack box every weekday morning. Tap a section to cycle to its next valid food. Vite + React + TypeScript, installable and offline (PWA), on Vercel.
 
 **Pushes to `main` deploy to production.**
 

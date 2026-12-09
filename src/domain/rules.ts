@@ -33,14 +33,14 @@ export function layoutSections(layout: Layout): Section[] {
 }
 
 /**
- * How many times each food was packed for this kid earlier in the same
- * Mon–Fri week. The day being planned is never counted, so re-planning a day
- * doesn't count against itself.
+ * How many times each food was used for this kid on earlier school days in the
+ * same Mon–Fri week. Only days before `date` count, so later days never limit
+ * earlier ones and re-planning a day doesn't count against itself.
  */
 export function weeklyCounts(history: DayPlan[], kidId: string, date: string): Map<string, number> {
   const counts = new Map<string, number>()
   for (const plan of history) {
-    if (!plan.packed || plan.kidId !== kidId || plan.date === date || !sameWeek(plan.date, date)) continue
+    if (plan.kidId !== kidId || plan.date >= date || !sameWeek(plan.date, date)) continue
     for (const foodId of Object.values(plan.picks)) {
       if (foodId) counts.set(foodId, (counts.get(foodId) ?? 0) + 1)
     }
@@ -85,7 +85,7 @@ export interface SuggestInput {
 /**
  * Suggests one food per section for a day, following every rule:
  * one food per section, only tagged sections, in stock, no repeats within the
- * day, no more packed days per week than the food's weekly limit, and preferred
+ * day, no more days per week than the food's weekly limit, and preferred
  * foods first. Tries hardest-to-fill sections first and backtracks, so it only
  * leaves a section empty (null) when no full valid lunch exists.
  */
@@ -137,11 +137,17 @@ export function suggestDay(input: SuggestInput): Picks {
   return picks
 }
 
+/** Display/cycle order: preferred first, then A to Z. */
+function byPreference(a: Food, b: Food): number {
+  return Number(b.preferred) - Number(a.preferred) || a.name.localeCompare(b.name)
+}
+
 /**
- * Foods that could replace the current pick in a section, respecting every
- * rule given the rest of today's box. Preferred first, then alphabetical.
+ * Every food that could fill a section given the rest of the day, in a fixed
+ * order (preferred first, then A to Z). Includes the current pick even if it
+ * no longer qualifies, so cycling always comes back around to it.
  */
-export function swapOptions(
+export function sectionOptions(
   input: { layout: Layout; foods: Food[]; history: DayPlan[]; kidId: string; date: string; picks: Picks },
   sectionId: string,
 ): Food[] {
@@ -152,13 +158,24 @@ export function swapOptions(
     kidId: input.kidId,
     counts: weeklyCounts(input.history, input.kidId, input.date),
   }
-  const current = input.picks[sectionId]
   const usedElsewhere = new Set(
     Object.entries(input.picks)
       .filter(([id, foodId]) => id !== sectionId && foodId)
       .map(([, foodId]) => foodId as string),
   )
-  return candidatesFor(section, ctx)
-    .filter((food) => food.id !== current && !usedElsewhere.has(food.id))
-    .sort((a, b) => Number(b.preferred) - Number(a.preferred) || a.name.localeCompare(b.name))
+  const options = candidatesFor(section, ctx).filter((food) => !usedElsewhere.has(food.id))
+  const current = input.foods.find((f) => f.id === input.picks[sectionId])
+  if (current && !options.includes(current)) options.push(current)
+  return options.sort(byPreference)
+}
+
+/** The food after the current pick in the section's cycle, wrapping around. */
+export function nextFood(
+  input: { layout: Layout; foods: Food[]; history: DayPlan[]; kidId: string; date: string; picks: Picks },
+  sectionId: string,
+): string | null {
+  const options = sectionOptions(input, sectionId)
+  if (options.length === 0) return null
+  const i = options.findIndex((f) => f.id === input.picks[sectionId])
+  return options[(i + 1) % options.length].id
 }

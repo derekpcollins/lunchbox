@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ensurePlan, findPlan, plannableDays, prunePlans, setPacked, shufflePlan, type AppData } from '../app/state'
+import { cycleFood, ensurePlan, findPlan, plannableDays, prunePlans, type AppData } from '../app/state'
 import { dayLabel } from '../domain/dates'
 import { seededRng } from '../domain/rules'
 import { DEFAULT_KID, DEFAULT_LAYOUT, SEED_FOODS } from '../domain/seed'
@@ -41,45 +41,34 @@ describe('plans', () => {
     const a = ensurePlan(empty, ctx(1), TUESDAY)
     const b = ensurePlan(a, ctx(2), TUESDAY)
     expect(b).toBe(a)
-    expect(findPlan(b, kidId, TUESDAY)?.packed).toBe(false)
+    expect(findPlan(b, kidId, TUESDAY)).toBeDefined()
   })
 
-  it('shuffles an unpacked day but never a packed one', () => {
+  it('tapping a section changes only that section and saves it', () => {
     const planned = ensurePlan(empty, ctx(1), TUESDAY)
     const before = findPlan(planned, kidId, TUESDAY)!.picks
-    let changed = false
-    for (let seed = 2; seed < 20 && !changed; seed++) {
-      changed = JSON.stringify(findPlan(shufflePlan(planned, ctx(seed), TUESDAY), kidId, TUESDAY)!.picks) !== JSON.stringify(before)
-    }
-    expect(changed).toBe(true)
-
-    const packed = setPacked(planned, kidId, TUESDAY, true)
-    expect(shufflePlan(packed, ctx(3), TUESDAY)).toBe(packed)
+    const after = findPlan(cycleFood(planned, ctx(), TUESDAY, 'lunch-main'), kidId, TUESDAY)!.picks
+    expect(after['lunch-main']).not.toBe(before['lunch-main'])
+    expect({ ...after, 'lunch-main': null }).toEqual({ ...before, 'lunch-main': null })
   })
 
-  it('packing makes the day count toward tomorrow', () => {
-    let data = ensurePlan(empty, ctx(1), TUESDAY)
-    data = setPacked(data, kidId, TUESDAY, true)
-    expect(findPlan(data, kidId, TUESDAY)?.packed).toBe(true)
-    data = setPacked(data, kidId, TUESDAY, false)
-    expect(findPlan(data, kidId, TUESDAY)?.packed).toBe(false)
-    expect(data.plans).toHaveLength(1)
+  it('tapping a single-option section changes nothing', () => {
+    const planned = ensurePlan(empty, ctx(1), TUESDAY)
+    expect(cycleFood(planned, ctx(), TUESDAY, 'lunch-middle')).toBe(planned)
   })
 
-  it('re-checks an unpacked day when an earlier day gets packed', () => {
-    const wed = '2026-12-09'
+  it('re-checks a later day when an earlier day changes', () => {
     const thu = '2026-12-10'
     const pick = (foodId: string) => ({ 'lunch-main': foodId })
-    // Uncrustable packed Mon and Tue; Thursday was planned with it before Wednesday was packed.
-    let data: AppData = {
+    const data: AppData = {
       foods: SEED_FOODS,
       plans: [
-        { date: '2026-12-07', kidId, picks: pick('uncrustable'), packed: true },
-        { date: TUESDAY, kidId, picks: pick('uncrustable'), packed: true },
-        { date: wed, kidId, picks: pick('uncrustable'), packed: true },
+        { date: '2026-12-07', kidId, picks: pick('uncrustable') },
+        { date: TUESDAY, kidId, picks: pick('uncrustable') },
+        { date: '2026-12-09', kidId, picks: pick('uncrustable') },
+        { date: thu, kidId, picks: { ...validRestOfDay(), 'lunch-main': 'uncrustable' } },
       ],
     }
-    data = { ...data, plans: [...data.plans, { date: thu, kidId, picks: { ...validRestOfDay(), 'lunch-main': 'uncrustable' }, packed: false }] }
     const fixed = findPlan(ensurePlan(data, ctx(4), thu), kidId, thu)!.picks
     expect(fixed['lunch-main']).not.toBe('uncrustable')
     // Sections that were still fine are kept.
@@ -87,7 +76,7 @@ describe('plans', () => {
     expect(fixed['snack-large']).toBe('veggie-straws')
   })
 
-  it('leaves a still-valid unpacked day alone', () => {
+  it('leaves a still-valid day alone', () => {
     const data = ensurePlan(empty, ctx(1), TUESDAY)
     expect(ensurePlan(data, ctx(9), TUESDAY)).toBe(data)
   })
@@ -96,8 +85,8 @@ describe('plans', () => {
     const data: AppData = {
       foods: SEED_FOODS,
       plans: [
-        { date: '2026-09-01', kidId, picks: {}, packed: true },
-        { date: '2026-12-01', kidId, picks: {}, packed: true },
+        { date: '2026-09-01', kidId, picks: {} },
+        { date: '2026-12-01', kidId, picks: {} },
       ],
     }
     expect(prunePlans(data, TUESDAY).plans.map((p) => p.date)).toEqual(['2026-12-01'])

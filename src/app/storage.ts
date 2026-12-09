@@ -3,8 +3,8 @@ import type { AppData } from './state'
 // Minimal IndexedDB key-value store. Everything lives on this device.
 const DB_NAME = 'lunchbox'
 const STORE = 'kv'
-// Bump when the saved shape changes incompatibly (v2: per-food weekly limits).
-const KEY = 'data-v2'
+// Bump when the saved shape changes incompatibly (v3: no packed flag).
+const KEY = 'data-v3'
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
