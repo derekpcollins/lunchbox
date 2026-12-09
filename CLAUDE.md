@@ -6,7 +6,10 @@ A small mobile-first web app that suggests what goes in each section of a kid's 
 
 ## Structure
 
-- src/: the app (React components, rules engine, storage)
+- src/domain/: types, seed data, dates and the rules engine (pure, no React)
+- src/app/: app state functions, IndexedDB storage, the useLunchbox hook
+- src/screens/: Lunch and Foods screens, food editor
+- src/components/: shared UI (box card, rows, sheet, bottom nav)
 - src/test/: Vitest unit tests
 - design/tokens.json: all styling values (mirrored as CSS variables in src/index.css)
 - docs/SETUP.md: decision log and plan
@@ -37,4 +40,5 @@ A small mobile-first web app that suggests what goes in each section of a kid's 
 
 ## Gotchas
 
-- (none yet)
+- Adding a seed food: add it to SEED_FOODS, bump SEED_VERSION and list its id in SEED_ADDITIONS, or existing devices won't get it.
+- Changing the saved data shape incompatibly: bump the storage KEY in src/app/storage.ts (this wipes saved data on devices), or write a migration.

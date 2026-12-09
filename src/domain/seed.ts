@@ -55,6 +55,19 @@ export const SEED_FOODS: Food[] = [
   // Treats (placeholder until specific treats are listed)
   food('granola-bar', 'Granola bar', ['lunch-bottom-left']),
   food('small-treat', 'Small treat', ['lunch-bottom-left']),
+  food('chocolate-chips', 'Chocolate chips', ['lunch-bottom-left']),
   // Little thing: only option, so every day
   food('cashews', 'Cashews', ['lunch-middle'], { weeklyLimit: 5 }),
 ]
+
+/** Bump when foods are added to SEED_FOODS, and list them below. */
+export const SEED_VERSION = 2
+
+/**
+ * Seed foods added after the first release, by the seed version that added
+ * them. Devices with older saved data get these added once, so their own
+ * edits are kept. (Version 1 is the original list.)
+ */
+export const SEED_ADDITIONS: Record<number, string[]> = {
+  2: ['chocolate-chips'],
+}

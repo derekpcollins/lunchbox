@@ -1,7 +1,20 @@
 import { useCallback, useEffect, useState } from 'react'
 import { localToday } from '../domain/dates'
-import { DEFAULT_KID, DEFAULT_LAYOUT, SEED_FOODS } from '../domain/seed'
-import { cycleFood, ensurePlan, plannableDays, prunePlans, setInStock, type AppData, type PlanContext } from './state'
+import { DEFAULT_KID, DEFAULT_LAYOUT } from '../domain/seed'
+import type { Food } from '../domain/types'
+import {
+  cycleFood,
+  deleteFood,
+  ensurePlan,
+  freshData,
+  migrateSeed,
+  plannableDays,
+  prunePlans,
+  saveFood,
+  setInStock,
+  type AppData,
+  type PlanContext,
+} from './state'
 import { loadData, saveData } from './storage'
 
 const ctx: PlanContext = { layout: DEFAULT_LAYOUT, kidId: DEFAULT_KID.id }
@@ -15,7 +28,9 @@ export function useLunchbox() {
     let cancelled = false
     loadData().then((saved) => {
       if (cancelled) return
-      setData(prunePlans(saved ?? { foods: SEED_FOODS, plans: [] }, today))
+      const loaded = prunePlans(saved ? migrateSeed(saved) : freshData(), today)
+      setData(loaded)
+      if (loaded !== saved) void saveData(loaded)
     })
     return () => {
       cancelled = true
@@ -43,5 +58,30 @@ export function useLunchbox() {
   )
   const restock = useCallback((foodId: string) => update((d) => setInStock(d, ctx, foodId, true)), [update])
 
-  return { loaded: data !== null, data, today, days, layout: ctx.layout, kidId: ctx.kidId, ensure, cycle, markOut, restock }
+  const [day1, day2] = days
+  const upsertFood = useCallback(
+    (food: Food) => update((d) => saveFood(d, ctx, food, [day1, day2])),
+    [update, day1, day2],
+  )
+  const removeFood = useCallback(
+    (foodId: string) => update((d) => deleteFood(d, ctx, foodId, [day1, day2])),
+    [update, day1, day2],
+  )
+
+  return {
+    loaded: data !== null,
+    data,
+    today,
+    days,
+    layout: ctx.layout,
+    kidId: ctx.kidId,
+    ensure,
+    cycle,
+    markOut,
+    restock,
+    upsertFood,
+    removeFood,
+  }
 }
+
+export type Lunchbox = ReturnType<typeof useLunchbox>

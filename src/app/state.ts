@@ -1,10 +1,13 @@
 import { addDays, nextSchoolDay, schoolDayOnOrAfter, weekStart } from '../domain/dates'
 import { candidatesFor, layoutSections, nextFood, suggestDay, weeklyCounts, type Rng } from '../domain/rules'
+import { SEED_ADDITIONS, SEED_FOODS, SEED_VERSION } from '../domain/seed'
 import type { DayPlan, Food, Layout, Picks } from '../domain/types'
 
 export interface AppData {
   foods: Food[]
   plans: DayPlan[]
+  /** Which SEED_ADDITIONS this device already has. Missing means 1. */
+  seedVersion?: number
 }
 
 export interface PlanContext {
@@ -91,4 +94,64 @@ export function prunePlans(data: AppData, today: string): AppData {
   const cutoff = addDays(weekStart(today), -56)
   const plans = data.plans.filter((p) => p.date >= cutoff)
   return plans.length === data.plans.length ? data : { ...data, plans }
+}
+
+/** A brand-new device's data. */
+export function freshData(): AppData {
+  return { foods: SEED_FOODS, plans: [], seedVersion: SEED_VERSION }
+}
+
+/** Adds seed foods introduced since this device's data was saved, once. */
+export function migrateSeed(data: AppData): AppData {
+  const from = data.seedVersion ?? 1
+  if (from >= SEED_VERSION) return data
+  const have = new Set(data.foods.map((f) => f.id))
+  const added: Food[] = []
+  for (let v = from + 1; v <= SEED_VERSION; v++) {
+    for (const id of SEED_ADDITIONS[v] ?? []) {
+      const food = SEED_FOODS.find((f) => f.id === id)
+      if (food && !have.has(id)) added.push(food)
+    }
+  }
+  return { ...data, foods: [...data.foods, ...added], seedVersion: SEED_VERSION }
+}
+
+/** Problems with a food before saving it; empty means it's fine. */
+export function foodErrors(food: Food, others: Food[]): string[] {
+  const errors: string[] = []
+  const name = food.name.trim()
+  if (!name) errors.push('Give it a name.')
+  else if (others.some((f) => f.id !== food.id && f.name.trim().toLowerCase() === name.toLowerCase()))
+    errors.push('There is already a food with that name.')
+  if (food.sectionIds.length === 0) errors.push('Pick at least one section.')
+  if (!Number.isInteger(food.weeklyLimit) || food.weeklyLimit < 1 || food.weeklyLimit > 5)
+    errors.push('Weekly limit must be 1 to 5.')
+  return errors
+}
+
+/** A new, unique food id based on its name. */
+export function newFoodId(name: string, existing: Food[]): string {
+  const base = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'food'
+  const ids = new Set(existing.map((f) => f.id))
+  let id = base
+  for (let n = 2; ids.has(id); n++) id = `${base}-${n}`
+  return id
+}
+
+/**
+ * Adds or updates a food, then re-checks the given days so a lunch never
+ * shows a food that no longer fits its section, limit or stock.
+ */
+export function saveFood(data: AppData, ctx: PlanContext, food: Food, recheck: string[] = []): AppData {
+  const clean = { ...food, name: food.name.trim() }
+  const exists = data.foods.some((f) => f.id === clean.id)
+  const foods = exists ? data.foods.map((f) => (f.id === clean.id ? clean : f)) : [...data.foods, clean]
+  return recheck.reduce((d, date) => ensurePlan(d, ctx, date), { ...data, foods })
+}
+
+/** Removes a food and re-checks the given days. Past days keep their record. */
+export function deleteFood(data: AppData, ctx: PlanContext, foodId: string, recheck: string[] = []): AppData {
+  if (!data.foods.some((f) => f.id === foodId)) return data
+  const next = { ...data, foods: data.foods.filter((f) => f.id !== foodId) }
+  return recheck.reduce((d, date) => ensurePlan(d, ctx, date), next)
 }
