@@ -4,7 +4,7 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 ## Decisions
 
-- 2026-12-09: Visual lunchbox built as an experiment on branch `experiment/visual-lunchbox` (draft PR, not for merge until Derek decides). Each box can carry an optional picture layout (`visual` on `Box`: CSS grid areas named by section id, measured from Derek's photos); boxes without one fall back to the list. Tap and press-and-hold work the same. Why: Derek isn't sure he wants the visual version, so it stays off main and can be compared on its preview link.
+- 2026-12-09: Lunch screen draws the boxes like the real ones (visual lunchbox). Built first as an experiment on its own branch; Derek tried it and chose to keep it. Each box can carry an optional picture layout (`visual` on `Box`: CSS grid areas named by section id, measured from Derek's photos); boxes without one fall back to the list. Tap and press-and-hold work the same. Box labels are hidden on screen (kept for screen readers) since the shapes make each box obvious. The list stays as the fallback for layouts without a picture (e.g. a second kid's box in v2). Why: faster to read at a glance and matches what's packed.
 
 Newest first. One line each: what was chosen, and why.
 
@@ -85,10 +85,12 @@ Newest first. One line each: what was chosen, and why.
 7. Offline and install hardening (PNG icons, iOS home screen). Done (PR #6). Derek to test on iPhone in airplane mode.
 8. App icon and palette from Derek's artwork. Done (PR #7); icon padding (PR #8).
 
-Later: visual lunchbox (experiment in a draft PR, see Decisions); v2 items above.
+9. Visual lunchbox. Done (PR #11).
+
+Later: v2 items above.
 
 ## Next steps
 
 1. Derek installs production on his iPhone (sign in to Vercel once inside the app) and tests in airplane mode.
-2. Derek compares the visual lunchbox preview with the list and decides: merge it, keep both behind a toggle, or close it.
+2. Derek merges PR #11 (visual lunchbox).
 3. Then plan v2 (Reminders, second parent with sync on Vercel, multiple kids).
