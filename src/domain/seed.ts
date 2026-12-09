@@ -1,3 +1,4 @@
+import { DEFAULT_WEEKLY_LIMIT } from './rules'
 import type { Food, Kid, Layout } from './types'
 
 export const DEFAULT_LAYOUT: Layout = {
@@ -29,7 +30,7 @@ export const DEFAULT_LAYOUT: Layout = {
 export const DEFAULT_KID: Kid = { id: 'kid-1', name: 'Kid', layoutId: DEFAULT_LAYOUT.id }
 
 function food(id: string, name: string, sectionIds: string[], flags: Partial<Food> = {}): Food {
-  return { id, name, sectionIds, kidIds: [], staple: false, preferred: false, inStock: true, ...flags }
+  return { id, name, sectionIds, kidIds: [], weeklyLimit: DEFAULT_WEEKLY_LIMIT, preferred: false, inStock: true, ...flags }
 }
 
 export const SEED_FOODS: Food[] = [
@@ -41,7 +42,9 @@ export const SEED_FOODS: Food[] = [
   food('fd-strawberries', 'Freeze-dried strawberries', ['lunch-top', 'snack-little']),
   food('fd-blueberries', 'Freeze-dried blueberries', ['lunch-top', 'snack-little']),
   food('apples', 'Cut-up apples', ['lunch-top']),
-  food('berries', 'Fresh berries', ['snack-little'], { preferred: true }),
+  // Fresh berries: picked first when in stock; usually only one kind is on hand, so up to every day.
+  food('raspberries', 'Fresh raspberries', ['snack-little'], { preferred: true, weeklyLimit: 5 }),
+  food('strawberries', 'Fresh strawberries', ['snack-little'], { preferred: true, weeklyLimit: 5 }),
   // Crunchy
   food('pretzels', 'Pretzels', ['lunch-top-left', 'snack-large']),
   food('popcorn', 'Popcorn', ['lunch-top-left', 'snack-large']),
@@ -52,6 +55,6 @@ export const SEED_FOODS: Food[] = [
   // Treats (placeholder until specific treats are listed)
   food('granola-bar', 'Granola bar', ['lunch-bottom-left']),
   food('small-treat', 'Small treat', ['lunch-bottom-left']),
-  // Little thing: only option, so exempt from the weekly limit
-  food('cashews', 'Cashews', ['lunch-middle'], { staple: true }),
+  // Little thing: only option, so every day
+  food('cashews', 'Cashews', ['lunch-middle'], { weeklyLimit: 5 }),
 ]
