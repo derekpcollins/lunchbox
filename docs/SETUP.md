@@ -6,6 +6,10 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 Newest first. One line each: what was chosen, and why.
 
+- 2026-12-08: Foods header uses a square tin-red + button (labelled "Add food" for screen readers) instead of the text link. Why: Derek's call.
+- 2026-12-08: Palette taken from Derek's app icon (vintage red dino lunch box on yellow): yellow header #FDBC02, tin-red actions #A62B16, cream background, olive "Preferred" tag, red "Out" tag, dark-brown ink. Theme color is the yellow. Why: Derek asked the app to use the icon's colors.
+- 2026-12-08: App icon is Derek's artwork; source kept at `design/app-icon-source.webp`. PNG sizes generated with sips; maskable icon is the art at ~78% on matching yellow so Android's crop doesn't clip it; favicon is a 64px PNG (SVG favicon removed). Note: the PNGs make the offline download ~1 MB on first install.
+- 2026-12-08: Hosting stays on Vercel, and Vercel login protection stays on for production too. Derek signs in once inside the installed Home Screen app. Why: Derek's call; keeps it private. Guardian/Tailscale hosting dropped entirely (Derek: unnecessary).
 - 2026-12-08: App asks the browser for persistent storage on load. Why: Safari can clear a website's data after ~7 days without a visit; installing to the Home Screen avoids that, and persist() helps elsewhere.
 - 2026-12-08: Icons: PNGs in `public/` (pwa-192, pwa-512, maskable-512, apple-touch-icon 180) rendered from the SVG with macOS Quick Look + sips, no new dependency. iOS meta tags for standalone mode. Service worker precaches every built file (10 entries) with an index.html fallback. Why: installable on iPhone and fully offline.
 - 2026-12-08: Food rows on the Foods screen show a › chevron. Why: Derek didn't find editing; standard iOS sign that a row opens something.
@@ -29,14 +33,14 @@ Newest first. One line each: what was chosen, and why.
 - 2026-12-08: CI on GitHub Actions (lint, test, build) as job `build`. Why: lets branch protection require a passing build.
 - 2026-12-08: Dependencies: vitest (unit tests for the rules engine), vite-plugin-pwa (service worker + manifest for offline and install). Why: offline-first is a core requirement; rules must be tested.
 - 2026-12-08: v1 data model includes kids and per-kid layouts, with one kid and one layout and no switcher UI. Why: avoids a migration when multiple kids arrive in v2.
-- 2026-12-08: Deferred to v2: Apple Reminders (via a Shortcut), sharing with a second parent, hosting/sync on Guardian over Tailscale, multiple kids UI. Why: get the core loop right first.
+- 2026-12-08: Deferred to v2: Apple Reminders (via a Shortcut), sharing with a second parent, sync for a second device, multiple kids UI. (Guardian/Tailscale hosting later dropped; stays on Vercel.) Why: get the core loop right first.
 - 2026-12-08: Storage on device (IndexedDB), no backend in v1. Why: simplest path to offline; single user for now.
 - 2026-12-08: Stack is Vite + React + TypeScript as a static SPA on Vercel. Why: no server needed, fast, works offline as a PWA.
 
 ## Current state
 
 - Repo: derekpcollins/lunchbox (private), default branch `main`, protected (PR required, enforce for admins, no force-push or deletion, CI `build` required once it has run), auto-delete merged branches.
-- Hosting: Vercel project imported by Derek, previews on every branch.
+- Hosting: Vercel project `lunchbox` (production: lunchbox-derek-p-collins-projects.vercel.app), previews on every branch, Vercel login protection on all deployments.
 - Secrets needed (names only): none.
 - Build and tests: `npm run lint`, `npm test`, `npm run build`.
 
@@ -73,11 +77,12 @@ Newest first. One line each: what was chosen, and why.
 4. (Folded into step 3: tap to cycle replaces the swap sheet.)
 5. "We're out" plus restock list. Done (PR #4).
 6. Food list editor and bottom nav. Done (PR #5).
-7. Offline and install hardening (PNG icons, iOS home screen) (PR #6). Tested offline locally; Derek to test on iPhone in airplane mode.
+7. Offline and install hardening (PNG icons, iOS home screen). Done (PR #6). Derek to test on iPhone in airplane mode.
+8. App icon and palette from Derek's artwork (PR #7).
 
 Later: visual lunchbox; v2 items above.
 
 ## Next steps
 
-1. Derek installs the PR #6 preview on his iPhone, tests in airplane mode, merges.
-2. v1 done. Then plan the visual lunchbox and v2 (Reminders, second parent with sync on Guardian over Tailscale, multiple kids).
+1. Derek merges PR #7, then installs production on his iPhone (sign in to Vercel once inside the app) and tests in airplane mode.
+2. v1 done. Then plan the visual lunchbox and v2 (Reminders, second parent with sync on Vercel, multiple kids).

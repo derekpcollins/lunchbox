@@ -1,16 +1,22 @@
 /* Values mirror design/tokens.json. Change them there first. */
 :root {
-  --color-action-primary: #2f7d5b;
-  --color-text-default: #1f2421;
-  --color-text-muted: #5b635e;
-  --color-surface-default: #fff8ec;
-  --color-surface-raised: #ffffff;
-  --color-surface-success: #e3f1ea;
+  --color-action-primary: #a62b16;
   --color-action-on-primary: #ffffff;
-  --color-border-default: #eadfcb;
-  --color-text-warning: #9a5b13;
-  --color-overlay-default: rgb(31 36 33 / 0.4);
-  --color-text-danger: #b42318;
+  --color-text-default: #2b1d14;
+  --color-text-muted: #6b5747;
+  --color-text-warning: #a62b16;
+  --color-text-danger: #a62b16;
+  --color-surface-default: #fbf3e2;
+  --color-surface-raised: #fffcf5;
+  --color-surface-header: #fdbc02;
+  --color-surface-header-track: #e6a800;
+  --color-surface-preferred: #e7ebcf;
+  --color-surface-out: #f7ded6;
+  --color-tag-preferred: #5a6824;
+  --color-tag-out: #a62b16;
+  --color-accent-sky: #2f6b82;
+  --color-border-default: #eadbb8;
+  --color-overlay-default: rgb(43 29 20 / 0.45);
   --size-nav-height: 64px;
   --size-tap-min: 44px;
   --space-xs: 4px;
