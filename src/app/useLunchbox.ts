@@ -15,7 +15,7 @@ import {
   type AppData,
   type PlanContext,
 } from './state'
-import { loadData, saveData } from './storage'
+import { loadData, requestPersistence, saveData } from './storage'
 
 const ctx: PlanContext = { layout: DEFAULT_LAYOUT, kidId: DEFAULT_KID.id }
 
@@ -26,6 +26,7 @@ export function useLunchbox() {
 
   useEffect(() => {
     let cancelled = false
+    void requestPersistence()
     loadData().then((saved) => {
       if (cancelled) return
       const loaded = prunePlans(saved ? migrateSeed(saved) : freshData(), today)

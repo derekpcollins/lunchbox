@@ -6,6 +6,9 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 Newest first. One line each: what was chosen, and why.
 
+- 2026-12-08: App asks the browser for persistent storage on load. Why: Safari can clear a website's data after ~7 days without a visit; installing to the Home Screen avoids that, and persist() helps elsewhere.
+- 2026-12-08: Icons: PNGs in `public/` (pwa-192, pwa-512, maskable-512, apple-touch-icon 180) rendered from the SVG with macOS Quick Look + sips, no new dependency. iOS meta tags for standalone mode. Service worker precaches every built file (10 entries) with an index.html fallback. Why: installable on iPhone and fully offline.
+- 2026-12-08: Food rows on the Foods screen show a › chevron. Why: Derek didn't find editing; standard iOS sign that a row opens something.
 - 2026-12-08: Seed foods added after release go in `SEED_ADDITIONS` with a bumped `SEED_VERSION`; on load, devices with older data get only the new foods added once (edits and deletions are kept). Why: adding chocolate chips without wiping saved data, and the pattern for future seed changes.
 - 2026-12-08: Food editor on its own Foods screen: A–Z list with sections, limit and Out/Preferred tags; edit screen with name, sections, days per week (1–5), preferred, in stock, delete (with confirm). Saving or deleting re-checks today's and tomorrow's lunches. Why: Derek can maintain the list himself.
 - 2026-12-08: Bottom nav with Lunch and Foods tabs; current tab in the URL hash (#foods) so reload and back keep your place; no router dependency. Why: Derek asked; standard mobile pattern with room for Kids in v2.
@@ -69,12 +72,12 @@ Newest first. One line each: what was chosen, and why.
 3. Today/Tomorrow screen with tap-to-cycle per section. Done (PR #3).
 4. (Folded into step 3: tap to cycle replaces the swap sheet.)
 5. "We're out" plus restock list. Done (PR #4).
-6. Food list editor and bottom nav (PR #5).
-7. Offline and install hardening (PNG icons, iOS home screen), tested in airplane mode.
+6. Food list editor and bottom nav. Done (PR #5).
+7. Offline and install hardening (PNG icons, iOS home screen) (PR #6). Tested offline locally; Derek to test on iPhone in airplane mode.
 
 Later: visual lunchbox; v2 items above.
 
 ## Next steps
 
-1. Derek reviews and merges PR #5.
-2. Build step 7: offline and install hardening (PNG icons, iOS home screen), tested in airplane mode.
+1. Derek installs the PR #6 preview on his iPhone, tests in airplane mode, merges.
+2. v1 done. Then plan the visual lunchbox and v2 (Reminders, second parent with sync on Guardian over Tailscale, multiple kids).
