@@ -4,6 +4,8 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 ## Decisions
 
+- 2026-12-09: Visual lunchbox built as an experiment on branch `experiment/visual-lunchbox` (draft PR, not for merge until Derek decides). Each box can carry an optional picture layout (`visual` on `Box`: CSS grid areas named by section id, measured from Derek's photos); boxes without one fall back to the list. Tap and press-and-hold work the same. Why: Derek isn't sure he wants the visual version, so it stays off main and can be compared on its preview link.
+
 Newest first. One line each: what was chosen, and why.
 
 - 2026-12-08: "Not on the same day as" pairing rule per food (`avoidWith`, kept two-way). Seeded: freeze-dried strawberries and freeze-dried blueberries never in the same day; older saved data gets it via `SEED_PAIRINGS` (seed v3). Editable in the food editor. If no valid pairing exists, a section is left empty rather than breaking the rule. Why: Derek asked; a general rule beats a one-off.
@@ -83,9 +85,10 @@ Newest first. One line each: what was chosen, and why.
 7. Offline and install hardening (PNG icons, iOS home screen). Done (PR #6). Derek to test on iPhone in airplane mode.
 8. App icon and palette from Derek's artwork. Done (PR #7); icon padding (PR #8).
 
-Later: visual lunchbox; v2 items above.
+Later: visual lunchbox (experiment in a draft PR, see Decisions); v2 items above.
 
 ## Next steps
 
-1. Derek merges PR #10, then installs production on his iPhone (sign in to Vercel once inside the app) and tests in airplane mode.
-2. v1 done. Then plan the visual lunchbox and v2 (Reminders, second parent with sync on Vercel, multiple kids).
+1. Derek installs production on his iPhone (sign in to Vercel once inside the app) and tests in airplane mode.
+2. Derek compares the visual lunchbox preview with the list and decides: merge it, keep both behind a toggle, or close it.
+3. Then plan v2 (Reminders, second parent with sync on Vercel, multiple kids).
