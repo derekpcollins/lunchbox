@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { findPlan, outOfStock } from '../app/state'
 import type { Lunchbox } from '../app/useLunchbox'
 import { BoxCard } from '../components/BoxCard'
+import { BoxPicture } from '../components/BoxPicture'
 import { RestockList } from '../components/RestockList'
 import { Sheet } from '../components/Sheet'
 import { dayLabel, longDate } from '../domain/dates'
@@ -47,17 +48,20 @@ export function LunchScreen({ lb }: { lb: Lunchbox }) {
         <p className="loading">Packing ideas…</p>
       ) : (
         <div className="boxes">
-          {lb.layout.boxes.map((box) => (
-            <BoxCard
-              key={box.id}
-              box={box}
-              picks={plan.picks}
-              foodsById={foodsById}
-              optionCounts={optionCounts}
-              onCycle={(sectionId) => lb.cycle(date, sectionId)}
-              onLongPress={setPressed}
-            />
-          ))}
+          {lb.layout.boxes.map((box) => {
+            const props = {
+              picks: plan.picks,
+              foodsById,
+              optionCounts,
+              onCycle: (sectionId: string) => lb.cycle(date, sectionId),
+              onLongPress: setPressed,
+            }
+            return box.visual ? (
+              <BoxPicture key={box.id} box={{ ...box, visual: box.visual }} {...props} />
+            ) : (
+              <BoxCard key={box.id} box={box} {...props} />
+            )
+          })}
         </div>
       )}
 

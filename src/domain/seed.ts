@@ -15,6 +15,18 @@ export const DEFAULT_LAYOUT: Layout = {
         { id: 'lunch-bottom-left', name: 'Bottom left', hint: 'Small treat or granola bar' },
         { id: 'lunch-middle', name: 'Middle', hint: 'Little thing' },
       ],
+      // Measured from a photo of the steel lunch box.
+      visual: {
+        look: 'steel',
+        columns: '30fr 18fr 52fr',
+        rows: '29fr 30fr 41fr',
+        areas: [
+          'lunch-top-left lunch-top lunch-top',
+          'lunch-top-left lunch-middle lunch-main',
+          'lunch-bottom-left lunch-bottom-left lunch-main',
+        ],
+        aspect: 1.4,
+      },
     },
     {
       id: 'snack',
@@ -23,6 +35,14 @@ export const DEFAULT_LAYOUT: Layout = {
         { id: 'snack-large', name: 'Large side', hint: 'Crunchy and filling' },
         { id: 'snack-little', name: 'Little side', hint: 'Fruit' },
       ],
+      // Measured from a photo of the blue and green snack box.
+      visual: {
+        look: 'snack',
+        columns: '68fr 32fr',
+        rows: '1fr',
+        areas: ['snack-large snack-little'],
+        aspect: 1.6,
+      },
     },
   ],
 }

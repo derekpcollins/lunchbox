@@ -6,10 +6,29 @@ export interface Section {
   hint: string
 }
 
+/**
+ * How a box is drawn as a picture of the real thing: a CSS grid where each
+ * section id is a named grid area.
+ */
+export interface BoxVisual {
+  /** Which real box it looks like. */
+  look: 'steel' | 'snack'
+  /** grid-template-columns, e.g. "30fr 18fr 52fr". */
+  columns: string
+  /** grid-template-rows. */
+  rows: string
+  /** grid-template-areas, one string per row, using section ids. */
+  areas: string[]
+  /** Width divided by height. */
+  aspect: number
+}
+
 export interface Box {
   id: string
   name: string
   sections: Section[]
+  /** Optional picture layout. Boxes without one show as a list. */
+  visual?: BoxVisual
 }
 
 /** The boxes and sections one kid gets packed. */

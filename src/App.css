@@ -187,6 +187,126 @@
   color: var(--color-action-primary);
 }
 
+/* Box pictures: drawn like the real lunch box and snack box. */
+.box-picture {
+  margin-bottom: var(--space-md);
+}
+
+.box-picture:first-child {
+  margin-top: var(--space-md);
+}
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tray {
+  border-radius: var(--radius-lg);
+  padding: var(--space-sm);
+}
+
+.tray-grid {
+  display: grid;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.tray--steel {
+  background: var(--color-box-steel-shell);
+  box-shadow: inset 0 0 0 1px var(--color-box-steel-edge);
+}
+
+.tray--snack {
+  background: var(--color-box-snack-shell);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.tray--snack .tray-grid {
+  background: var(--color-box-snack-tray);
+  border-radius: var(--radius-lg);
+  padding: var(--space-sm);
+  gap: var(--space-sm);
+}
+
+.compartment {
+  font: inherit;
+  position: relative;
+  min-width: 0;
+  min-height: var(--size-tap-min);
+  border: 0;
+  border-radius: var(--radius-md);
+  padding: var(--space-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
+  container-type: inline-size;
+}
+
+.tray--steel .compartment {
+  background: var(--color-box-steel-well);
+  color: var(--color-text-default);
+  box-shadow: inset 0 1px 3px var(--color-box-steel-edge);
+}
+
+.tray--snack .compartment {
+  background: var(--color-box-snack-well);
+  color: var(--color-box-on-snack);
+}
+
+.compartment[aria-disabled='true'] {
+  cursor: default;
+}
+
+.compartment:not([aria-disabled='true']):active {
+  transform: scale(0.97);
+}
+
+.compartment:focus-visible {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: 2px;
+}
+
+.compartment-food {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Small compartments (the middle one) get smaller text, not broken words. */
+@container (max-width: 72px) {
+  .compartment-food {
+    font-size: var(--font-size-xs);
+  }
+}
+
+.compartment-food--empty {
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.compartment-cycle {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  font-size: var(--font-size-sm);
+  line-height: 1;
+  opacity: 0.55;
+}
+
 @media (min-width: 900px) {
   .sheet-backdrop {
     align-items: center;
