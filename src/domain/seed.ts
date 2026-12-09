@@ -1,0 +1,57 @@
+import type { Food, Kid, Layout } from './types'
+
+export const DEFAULT_LAYOUT: Layout = {
+  id: 'default',
+  name: 'Lunch + snack',
+  boxes: [
+    {
+      id: 'lunch',
+      name: 'Lunch box',
+      sections: [
+        { id: 'lunch-main', name: 'Main', hint: 'The main course' },
+        { id: 'lunch-top', name: 'Top', hint: 'Fruit' },
+        { id: 'lunch-top-left', name: 'Top left', hint: 'Crunchy' },
+        { id: 'lunch-bottom-left', name: 'Bottom left', hint: 'Small treat or granola bar' },
+        { id: 'lunch-middle', name: 'Middle', hint: 'Little thing' },
+      ],
+    },
+    {
+      id: 'snack',
+      name: 'Snack box',
+      sections: [
+        { id: 'snack-large', name: 'Large side', hint: 'Crunchy and filling' },
+        { id: 'snack-little', name: 'Little side', hint: 'Fruit' },
+      ],
+    },
+  ],
+}
+
+export const DEFAULT_KID: Kid = { id: 'kid-1', name: 'Kid', layoutId: DEFAULT_LAYOUT.id }
+
+function food(id: string, name: string, sectionIds: string[], flags: Partial<Food> = {}): Food {
+  return { id, name, sectionIds, kidIds: [], staple: false, preferred: false, inStock: true, ...flags }
+}
+
+export const SEED_FOODS: Food[] = [
+  // Mains
+  food('uncrustable', 'Uncrustable', ['lunch-main']),
+  food('noodles', 'Noodles', ['lunch-main']),
+  food('ritz-pb', 'Ritz with peanut butter', ['lunch-main']),
+  // Fruit
+  food('fd-strawberries', 'Freeze-dried strawberries', ['lunch-top', 'snack-little']),
+  food('fd-blueberries', 'Freeze-dried blueberries', ['lunch-top', 'snack-little']),
+  food('apples', 'Cut-up apples', ['lunch-top']),
+  food('berries', 'Fresh berries', ['snack-little'], { preferred: true }),
+  // Crunchy
+  food('pretzels', 'Pretzels', ['lunch-top-left', 'snack-large']),
+  food('popcorn', 'Popcorn', ['lunch-top-left', 'snack-large']),
+  food('seaweed', 'Seaweed', ['lunch-top-left']),
+  food('chips', 'Chips', ['lunch-top-left']),
+  food('mama-bread', 'Mama bread', ['snack-large']),
+  food('veggie-straws', 'Veggie straws', ['snack-large']),
+  // Treats (placeholder until specific treats are listed)
+  food('granola-bar', 'Granola bar', ['lunch-bottom-left']),
+  food('small-treat', 'Small treat', ['lunch-bottom-left']),
+  // Little thing: only option, so exempt from the weekly limit
+  food('cashews', 'Cashews', ['lunch-middle'], { staple: true }),
+]

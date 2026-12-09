@@ -6,6 +6,11 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 Newest first. One line each: what was chosen, and why.
 
+- 2026-12-08: Rules engine in `src/domain/rules.ts` is pure (injected RNG) and searches with backtracking, hardest section first. Why: it only leaves a section empty when no valid full lunch exists, and tests are repeatable.
+- 2026-12-08: Weeks run Monday to Sunday; only packed days count; re-planning a day doesn't count against itself. Why: matches "3x per school week" and lets you reshuffle freely.
+- 2026-12-08: "Preferred" foods (fresh berries) are picked first while in stock and under the weekly limit. Why: Derek said yes; berries are capped at 3x like anything not marked staple.
+- 2026-12-08: Freeze-dried fruit is two foods (strawberries, blueberries). Why: they're stocked separately, so both can appear on the same day.
+- 2026-12-08: Cashews seeded as a staple (exempt from the weekly limit) and treats as a generic "Small treat" until Derek decides. Why: cashews is the only middle option; both are easy to change in the editor (step 6).
 - 2026-12-08: CI on GitHub Actions (lint, test, build) as job `build`. Why: lets branch protection require a passing build.
 - 2026-12-08: Dependencies: vitest (unit tests for the rules engine), vite-plugin-pwa (service worker + manifest for offline and install). Why: offline-first is a core requirement; rules must be tested.
 - 2026-12-08: v1 data model includes kids and per-kid layouts, with one kid and one layout and no switcher UI. Why: avoids a migration when multiple kids arrive in v2.
@@ -31,27 +36,26 @@ Newest first. One line each: what was chosen, and why.
 
 - Top left (crunchy): pretzels, seaweed, chips, popcorn
 - Bottom left (treat): granola bar, small treats (TBD)
-- Middle (little): cashews
-- Top (fruit): freeze-dried fruit, cut apples
+- Middle (little): cashews (staple)
+- Top (fruit): freeze-dried strawberries, freeze-dried blueberries, cut apples
 - Main: Uncrustable, noodles, Ritz with peanut butter
 
 ## Layout (snack box)
 
 - Large side (crunchy and filling): mama bread, veggie straws, popcorn, pretzels
-- Little side (fruit): fresh berries, freeze-dried fruit
+- Little side (fruit): fresh berries (preferred), freeze-dried strawberries, freeze-dried blueberries
 
 ## Open items
 
-- Staple flag for cashews (or more middle foods)? Waiting on Derek.
-- Which specific treats go bottom left? Waiting on Derek.
-- Freeze-dried fruit: one food or separate flavors? Waiting on Derek.
-- "Preferred" flag so fresh berries are picked first when in stock? Waiting on Derek.
-- Any foods missing from the lists above? Waiting on Derek.
+- Cashews as a staple vs. adding more middle foods: Derek to decide (seeded as staple for now).
+- Specific bottom-left treats: Derek to list (seeded as "Small treat").
+- Should fresh berries also be exempt from the weekly limit? Derek to decide (capped at 3x for now).
+- More foods to come: will be added through the editor (step 6).
 
 ## Plan (v1, one PR per step, approval between steps)
 
-1. Repo setup (this PR).
-2. Data model and rules engine with unit tests.
+1. Repo setup. Done (PR #1).
+2. Data model and rules engine with unit tests (PR #2).
 3. Today/Tomorrow screen: Shuffle and Pack it.
 4. Swap sheet.
 5. "We're out" plus restock list.
@@ -62,5 +66,5 @@ Later: visual lunchbox; v2 items above.
 
 ## Next steps
 
-1. Derek reviews and merges the setup PR.
-2. Answer the open items, then build step 2.
+1. Derek reviews and merges PR #2.
+2. Build step 3: Today/Tomorrow screen with on-device storage.

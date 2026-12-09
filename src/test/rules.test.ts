@@ -1,0 +1,163 @@
+import { describe, expect, it } from 'vitest'
+import { addDays } from '../domain/dates'
+import { WEEKLY_LIMIT, layoutSections, seededRng, suggestDay, swapOptions, weeklyCounts } from '../domain/rules'
+import { DEFAULT_KID, DEFAULT_LAYOUT, SEED_FOODS } from '../domain/seed'
+import type { DayPlan, Food, Layout } from '../domain/types'
+
+const MONDAY = '2026-12-07'
+const kidId = DEFAULT_KID.id
+const sections = layoutSections(DEFAULT_LAYOUT)
+const byId = new Map(SEED_FOODS.map((f) => [f.id, f]))
+
+function food(id: string, sectionIds: string[], flags: Partial<Food> = {}): Food {
+  return { id, name: id, sectionIds, kidIds: [], staple: false, preferred: false, inStock: true, ...flags }
+}
+
+/** Plans and packs Monday to Friday, returning the packed history. */
+function packWeek(seed: number, foods = SEED_FOODS): DayPlan[] {
+  const rng = seededRng(seed)
+  const history: DayPlan[] = []
+  for (let d = 0; d < 5; d++) {
+    const date = addDays(MONDAY, d)
+    const picks = suggestDay({ layout: DEFAULT_LAYOUT, foods, history, kidId, date, rng })
+    history.push({ date, kidId, picks, packed: true })
+  }
+  return history
+}
+
+describe('suggestDay', () => {
+  it('fills every section with a food tagged for it', () => {
+    for (let seed = 0; seed < 200; seed++) {
+      const picks = suggestDay({ layout: DEFAULT_LAYOUT, foods: SEED_FOODS, history: [], kidId, date: MONDAY, rng: seededRng(seed) })
+      for (const section of sections) {
+        const foodId = picks[section.id]
+        expect(foodId).toBeTruthy()
+        expect(byId.get(foodId!)!.sectionIds).toContain(section.id)
+      }
+    }
+  })
+
+  it('never repeats a food within a day', () => {
+    for (let seed = 0; seed < 200; seed++) {
+      const picks = suggestDay({ layout: DEFAULT_LAYOUT, foods: SEED_FOODS, history: [], kidId, date: MONDAY, rng: seededRng(seed) })
+      const ids = Object.values(picks)
+      expect(new Set(ids).size).toBe(ids.length)
+    }
+  })
+
+  it(`never packs a non-staple food more than ${WEEKLY_LIMIT} times in a week`, () => {
+    for (let seed = 0; seed < 200; seed++) {
+      const history = packWeek(seed)
+      const counts = weeklyCounts(history, kidId, addDays(MONDAY, 6))
+      for (const [foodId, count] of counts) {
+        if (!byId.get(foodId)!.staple) expect(count).toBeLessThanOrEqual(WEEKLY_LIMIT)
+      }
+      // And every day was still a complete lunch.
+      for (const plan of history) expect(Object.values(plan.picks)).not.toContain(null)
+    }
+  })
+
+  it('lets staples be packed every day', () => {
+    const counts = weeklyCounts(packWeek(1), kidId, addDays(MONDAY, 6))
+    expect(counts.get('cashews')).toBe(5)
+  })
+
+  it('picks preferred foods first until they hit the weekly limit', () => {
+    const history = packWeek(7)
+    const little = history.map((p) => p.picks['snack-little'])
+    expect(little.slice(0, 3)).toEqual(['berries', 'berries', 'berries'])
+    expect(little.slice(3)).not.toContain('berries')
+  })
+
+  it('skips foods that are out of stock', () => {
+    const foods = SEED_FOODS.map((f) => (f.id === 'uncrustable' || f.id === 'berries' ? { ...f, inStock: false } : f))
+    for (let seed = 0; seed < 100; seed++) {
+      const picks = suggestDay({ layout: DEFAULT_LAYOUT, foods, history: [], kidId, date: MONDAY, rng: seededRng(seed) })
+      expect(Object.values(picks)).not.toContain('uncrustable')
+      expect(Object.values(picks)).not.toContain('berries')
+    }
+  })
+
+  it('only counts packed days, and not the day being planned', () => {
+    const history: DayPlan[] = [
+      { date: MONDAY, kidId, picks: { a: 'x' }, packed: true },
+      { date: addDays(MONDAY, 1), kidId, picks: { a: 'x' }, packed: false },
+      { date: addDays(MONDAY, 2), kidId, picks: { a: 'x' }, packed: true },
+    ]
+    expect(weeklyCounts(history, kidId, addDays(MONDAY, 3)).get('x')).toBe(2)
+    expect(weeklyCounts(history, kidId, addDays(MONDAY, 2)).get('x')).toBe(1)
+  })
+
+  it('starts fresh each Monday', () => {
+    const lastWeek = packWeek(3).map((p) => ({ ...p, date: addDays(p.date, -7) }))
+    expect(weeklyCounts(lastWeek, kidId, MONDAY).size).toBe(0)
+  })
+
+  it('ignores other kids and foods meant for other kids', () => {
+    const history: DayPlan[] = [1, 2, 3].map((d) => ({ date: addDays(MONDAY, d - 1), kidId: 'kid-2', picks: { a: 'x' }, packed: true }))
+    expect(weeklyCounts(history, kidId, addDays(MONDAY, 4)).size).toBe(0)
+
+    const layout: Layout = { id: 'l', name: 'l', boxes: [{ id: 'b', name: 'b', sections: [{ id: 's', name: 's', hint: '' }] }] }
+    const foods = [food('mine', ['s'], { kidIds: [kidId] }), food('theirs', ['s'], { kidIds: ['kid-2'] })]
+    for (let seed = 0; seed < 50; seed++) {
+      expect(suggestDay({ layout, foods, history: [], kidId, date: MONDAY, rng: seededRng(seed) }).s).toBe('mine')
+    }
+  })
+
+  it('backtracks instead of getting stuck on a bad early choice', () => {
+    // "x" fits a or b, "y" fits only a. The only full lunch is a=y, b=x, even if
+    // the search tries x in a first.
+    const layout: Layout = {
+      id: 'l',
+      name: 'l',
+      boxes: [{ id: 'b', name: 'b', sections: [{ id: 'a', name: 'a', hint: '' }, { id: 'b', name: 'b', hint: '' }] }],
+    }
+    const foods = [food('x', ['a', 'b']), food('y', ['a'])]
+    for (let seed = 0; seed < 50; seed++) {
+      expect(suggestDay({ layout, foods, history: [], kidId, date: MONDAY, rng: seededRng(seed) })).toEqual({ a: 'y', b: 'x' })
+    }
+  })
+
+  it('leaves a section empty only when nothing valid is left, and fills the rest', () => {
+    const foods = SEED_FOODS.map((f) => (f.sectionIds.includes('lunch-main') ? { ...f, inStock: false } : f))
+    const picks = suggestDay({ layout: DEFAULT_LAYOUT, foods, history: [], kidId, date: MONDAY, rng: seededRng(1) })
+    expect(picks['lunch-main']).toBeNull()
+    for (const s of sections.filter((s) => s.id !== 'lunch-main')) expect(picks[s.id]).toBeTruthy()
+  })
+
+  it('keeps sections it is told to keep and plans around them', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const picks = suggestDay({
+        layout: DEFAULT_LAYOUT, foods: SEED_FOODS, history: [], kidId, date: MONDAY, rng: seededRng(seed),
+        keep: { 'lunch-top-left': 'popcorn' },
+      })
+      expect(picks['lunch-top-left']).toBe('popcorn')
+      expect(picks['snack-large']).not.toBe('popcorn')
+    }
+  })
+})
+
+describe('swapOptions', () => {
+  const picks = suggestDay({ layout: DEFAULT_LAYOUT, foods: SEED_FOODS, history: [], kidId, date: MONDAY, rng: seededRng(5) })
+  const input = { layout: DEFAULT_LAYOUT, foods: SEED_FOODS, history: [], kidId, date: MONDAY, picks }
+
+  it('offers only valid foods for the section, minus the current pick and the rest of today', () => {
+    const options = swapOptions(input, 'snack-large').map((f) => f.id)
+    expect(options).not.toContain(picks['snack-large'])
+    expect(options).not.toContain(picks['lunch-top-left'])
+    for (const id of options) expect(byId.get(id)!.sectionIds).toContain('snack-large')
+  })
+
+  it('leaves out foods at the weekly limit and out of stock', () => {
+    const history: DayPlan[] = [0, 1, 2].map((d) => ({ date: addDays(MONDAY, d), kidId, picks: { 'lunch-main': 'noodles' }, packed: true }))
+    const foods = SEED_FOODS.map((f) => (f.id === 'ritz-pb' ? { ...f, inStock: false } : f))
+    const thursday = addDays(MONDAY, 3)
+    const options = swapOptions({ ...input, foods, history, date: thursday, picks: { 'lunch-main': 'uncrustable' } }, 'lunch-main')
+    expect(options).toEqual([])
+  })
+
+  it('lists preferred foods first', () => {
+    const options = swapOptions({ ...input, picks: { 'snack-little': 'fd-blueberries' } }, 'snack-little')
+    expect(options[0].id).toBe('berries')
+  })
+})
