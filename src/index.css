@@ -10,6 +10,9 @@
   --color-border-default: #eadfcb;
   --color-text-warning: #9a5b13;
   --color-overlay-default: rgb(31 36 33 / 0.4);
+  --color-text-danger: #b42318;
+  --size-nav-height: 64px;
+  --size-tap-min: 44px;
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
@@ -47,5 +50,5 @@ body {
 #root {
   max-width: 640px;
   margin: 0 auto;
-  padding: var(--space-lg) var(--space-md);
+  padding: var(--space-lg) var(--space-md) calc(var(--size-nav-height) + var(--space-lg) + env(safe-area-inset-bottom));
 }

@@ -6,6 +6,10 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 Newest first. One line each: what was chosen, and why.
 
+- 2026-12-08: Seed foods added after release go in `SEED_ADDITIONS` with a bumped `SEED_VERSION`; on load, devices with older data get only the new foods added once (edits and deletions are kept). Why: adding chocolate chips without wiping saved data, and the pattern for future seed changes.
+- 2026-12-08: Food editor on its own Foods screen: A–Z list with sections, limit and Out/Preferred tags; edit screen with name, sections, days per week (1–5), preferred, in stock, delete (with confirm). Saving or deleting re-checks today's and tomorrow's lunches. Why: Derek can maintain the list himself.
+- 2026-12-08: Bottom nav with Lunch and Foods tabs; current tab in the URL hash (#foods) so reload and back keep your place; no router dependency. Why: Derek asked; standard mobile pattern with room for Kids in v2.
+- 2026-12-08: Press and hold confirmed by Derek for "We're out".
 - 2026-12-08: "We're out": press and hold a section (or right-click on desktop) opens a sheet with "We're out". It marks the food out, re-picks that section on the day you're viewing (other days re-check when opened), and lists it under "Out of stock" with "Back in stock". Why: tap is taken by cycling; long-press keeps rows clean. Derek hadn't picked a gesture yet, so this is the recommended default and easy to change.
 - 2026-12-08: No Pack it button. A day counts toward the weekly limit once it's over: earlier school days in the same week count, later ones never limit earlier ones. Saved data key bumped to `data-v3`. Why: Derek packs the box himself and doesn't want a button.
 - 2026-12-08: No whole-day Shuffle. Tapping a section cycles to its next valid food in a fixed order (preferred first, then A to Z) and wraps back to the original; single-option sections don't change. Why: Derek wants per-food control. This replaces the planned swap sheet (step 4).
@@ -43,7 +47,7 @@ Newest first. One line each: what was chosen, and why.
 ## Layout (lunch box)
 
 - Top left (crunchy): pretzels, seaweed, chips, popcorn
-- Bottom left (treat): granola bar, small treats (TBD)
+- Bottom left (treat): granola bar, chocolate chips, small treat (placeholder)
 - Middle (little): cashews (limit 5)
 - Top (fruit): freeze-dried strawberries, freeze-dried blueberries, cut apples
 - Main: Uncrustable, noodles, Ritz with peanut butter
@@ -55,9 +59,8 @@ Newest first. One line each: what was chosen, and why.
 
 ## Open items
 
-- Specific bottom-left treats: Derek to list (seeded as "Small treat").
+- "Small treat" placeholder: keep or delete in the Foods editor (Derek).
 - More foods to come: will be added through the editor (step 6).
-- Long-press for "We're out" built as the default; Derek to confirm after trying it.
 
 ## Plan (v1, one PR per step, approval between steps)
 
@@ -65,13 +68,13 @@ Newest first. One line each: what was chosen, and why.
 2. Data model and rules engine with unit tests. Done (PR #2).
 3. Today/Tomorrow screen with tap-to-cycle per section. Done (PR #3).
 4. (Folded into step 3: tap to cycle replaces the swap sheet.)
-5. "We're out" plus restock list (PR #4).
-6. Food list editor.
+5. "We're out" plus restock list. Done (PR #4).
+6. Food list editor and bottom nav (PR #5).
 7. Offline and install hardening (PNG icons, iOS home screen), tested in airplane mode.
 
 Later: visual lunchbox; v2 items above.
 
 ## Next steps
 
-1. Derek reviews and merges PR #4.
-2. Build step 6: food list editor (add, edit, remove foods; sections; weekly limit; preferred).
+1. Derek reviews and merges PR #5.
+2. Build step 7: offline and install hardening (PNG icons, iOS home screen), tested in airplane mode.
