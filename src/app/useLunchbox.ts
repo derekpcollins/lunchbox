@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { localToday } from '../domain/dates'
 import { DEFAULT_KID, DEFAULT_LAYOUT, SEED_FOODS } from '../domain/seed'
-import { cycleFood, ensurePlan, plannableDays, prunePlans, type AppData, type PlanContext } from './state'
+import { cycleFood, ensurePlan, plannableDays, prunePlans, setInStock, type AppData, type PlanContext } from './state'
 import { loadData, saveData } from './storage'
 
 const ctx: PlanContext = { layout: DEFAULT_LAYOUT, kidId: DEFAULT_KID.id }
@@ -37,5 +37,11 @@ export function useLunchbox() {
     [update],
   )
 
-  return { loaded: data !== null, data, today, days, layout: ctx.layout, kidId: ctx.kidId, ensure, cycle }
+  const markOut = useCallback(
+    (foodId: string, date: string) => update((d) => setInStock(d, ctx, foodId, false, date)),
+    [update],
+  )
+  const restock = useCallback((foodId: string) => update((d) => setInStock(d, ctx, foodId, true)), [update])
+
+  return { loaded: data !== null, data, today, days, layout: ctx.layout, kidId: ctx.kidId, ensure, cycle, markOut, restock }
 }

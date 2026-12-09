@@ -59,6 +59,9 @@
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -71,11 +74,11 @@
   border-top: 0;
 }
 
-.section-row:disabled {
+.section-row[aria-disabled='true'] {
   cursor: default;
 }
 
-.section-row:not(:disabled):active .section-food {
+.section-row:not([aria-disabled='true']):active .section-food {
   color: var(--color-action-primary);
 }
 
@@ -111,6 +114,81 @@
 .section-food--empty {
   font-weight: 400;
   color: var(--color-text-warning);
+}
+
+.restock-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) 0;
+  border-top: 1px solid var(--color-border-default);
+}
+
+.restock-row:first-of-type {
+  border-top: 0;
+}
+
+.link-button {
+  font: inherit;
+  font-weight: 600;
+  background: none;
+  border: 0;
+  padding: var(--space-xs) 0;
+  color: var(--color-action-primary);
+  cursor: pointer;
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--color-overlay-default);
+}
+
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: var(--space-lg) var(--space-md) calc(var(--space-md) + env(safe-area-inset-bottom));
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.sheet-title {
+  font-size: var(--font-size-lg);
+  text-align: center;
+  margin: 0 0 var(--space-sm);
+}
+
+.sheet-action {
+  font: inherit;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  padding: var(--space-md);
+  border: 1px solid var(--color-action-primary);
+  background: var(--color-action-primary);
+  color: var(--color-action-on-primary);
+  cursor: pointer;
+}
+
+.sheet-action--cancel {
+  background: var(--color-surface-raised);
+  color: var(--color-action-primary);
+}
+
+@media (min-width: 900px) {
+  .sheet-backdrop {
+    align-items: center;
+  }
+
+  .sheet {
+    border-radius: var(--radius-lg);
+  }
 }
 
 .loading {

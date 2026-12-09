@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cycleFood, ensurePlan, findPlan, plannableDays, prunePlans, type AppData } from '../app/state'
+import { cycleFood, ensurePlan, findPlan, outOfStock, plannableDays, prunePlans, setInStock, type AppData } from '../app/state'
 import { dayLabel } from '../domain/dates'
 import { seededRng } from '../domain/rules'
 import { DEFAULT_KID, DEFAULT_LAYOUT, SEED_FOODS } from '../domain/seed'
@@ -90,5 +90,40 @@ describe('plans', () => {
       ],
     }
     expect(prunePlans(data, TUESDAY).plans.map((p) => p.date)).toEqual(['2026-12-01'])
+  })
+})
+
+describe('out of stock', () => {
+  it("marking a food out replaces it in today's lunch right away and keeps the rest", () => {
+    const planned = ensurePlan(empty, ctx(1), TUESDAY)
+    const before = findPlan(planned, kidId, TUESDAY)!.picks
+    const main = before['lunch-main']!
+    const after = setInStock(planned, ctx(2), main, false, TUESDAY)
+    const picks = findPlan(after, kidId, TUESDAY)!.picks
+    expect(picks['lunch-main']).not.toBe(main)
+    expect(picks['lunch-main']).toBeTruthy()
+    expect({ ...picks, 'lunch-main': null }).toEqual({ ...before, 'lunch-main': null })
+    expect(outOfStock(after).map((f) => f.id)).toEqual([main])
+  })
+
+  it('the out food is skipped on other days too', () => {
+    const out = setInStock(empty, ctx(), 'uncrustable', false)
+    for (let seed = 0; seed < 30; seed++) {
+      const picks = findPlan(ensurePlan(out, ctx(seed), '2026-12-09'), kidId, '2026-12-09')!.picks
+      expect(picks['lunch-main']).not.toBe('uncrustable')
+    }
+  })
+
+  it('marking the only option out leaves the section empty', () => {
+    const planned = ensurePlan(empty, ctx(1), TUESDAY)
+    const after = setInStock(planned, ctx(), 'cashews', false, TUESDAY)
+    expect(findPlan(after, kidId, TUESDAY)!.picks['lunch-middle']).toBeNull()
+  })
+
+  it('back in stock clears it from the list without changing plans', () => {
+    const out = setInStock(ensurePlan(empty, ctx(1), TUESDAY), ctx(), 'chips', false, TUESDAY)
+    const back = setInStock(out, ctx(), 'chips', true)
+    expect(outOfStock(back)).toEqual([])
+    expect(back.plans).toEqual(out.plans)
   })
 })

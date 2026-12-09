@@ -6,6 +6,7 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 Newest first. One line each: what was chosen, and why.
 
+- 2026-12-08: "We're out": press and hold a section (or right-click on desktop) opens a sheet with "We're out". It marks the food out, re-picks that section on the day you're viewing (other days re-check when opened), and lists it under "Out of stock" with "Back in stock". Why: tap is taken by cycling; long-press keeps rows clean. Derek hadn't picked a gesture yet, so this is the recommended default and easy to change.
 - 2026-12-08: No Pack it button. A day counts toward the weekly limit once it's over: earlier school days in the same week count, later ones never limit earlier ones. Saved data key bumped to `data-v3`. Why: Derek packs the box himself and doesn't want a button.
 - 2026-12-08: No whole-day Shuffle. Tapping a section cycles to its next valid food in a fixed order (preferred first, then A to Z) and wraps back to the original; single-option sections don't change. Why: Derek wants per-food control. This replaces the planned swap sheet (step 4).
 - 2026-12-08: Header is just the centered date plus the Today/Tomorrow tabs, sticky. Why: Derek's call; app name isn't needed on screen.
@@ -56,15 +57,15 @@ Newest first. One line each: what was chosen, and why.
 
 - Specific bottom-left treats: Derek to list (seeded as "Small treat").
 - More foods to come: will be added through the editor (step 6).
-- How to mark a food "out" now that tap cycles: recommended long-press on the row. Waiting on Derek.
+- Long-press for "We're out" built as the default; Derek to confirm after trying it.
 
 ## Plan (v1, one PR per step, approval between steps)
 
 1. Repo setup. Done (PR #1).
 2. Data model and rules engine with unit tests. Done (PR #2).
-3. Today/Tomorrow screen with tap-to-cycle per section (PR #3).
+3. Today/Tomorrow screen with tap-to-cycle per section. Done (PR #3).
 4. (Folded into step 3: tap to cycle replaces the swap sheet.)
-5. "We're out" plus restock list. Needs a gesture decision (see open items).
+5. "We're out" plus restock list (PR #4).
 6. Food list editor.
 7. Offline and install hardening (PNG icons, iOS home screen), tested in airplane mode.
 
@@ -72,5 +73,5 @@ Later: visual lunchbox; v2 items above.
 
 ## Next steps
 
-1. Derek reviews and merges PR #3.
-2. Build step 5: "We're out" plus restock list.
+1. Derek reviews and merges PR #4.
+2. Build step 6: food list editor (add, edit, remove foods; sections; weekly limit; preferred).
