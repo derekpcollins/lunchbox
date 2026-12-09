@@ -1,7 +1,7 @@
-import { addDays, nextSchoolDay, schoolDayOnOrAfter, weekStart } from '../domain/dates'
-import { candidatesFor, clashes, layoutSections, nextFood, suggestDay, weeklyCounts, type Rng } from '../domain/rules'
-import { SEED_ADDITIONS, SEED_FOODS, SEED_PAIRINGS, SEED_VERSION } from '../domain/seed'
-import type { DayPlan, Food, Layout, Picks } from '../domain/types'
+import { addDays, nextSchoolDay, schoolDayOnOrAfter, weekStart } from '../domain/dates.js'
+import { candidatesFor, clashes, layoutSections, nextFood, suggestDay, weeklyCounts, type Rng } from '../domain/rules.js'
+import { SEED_ADDITIONS, SEED_FOODS, SEED_PAIRINGS, SEED_VERSION } from '../domain/seed.js'
+import type { DayPlan, Food, Layout, Picks } from '../domain/types.js'
 
 export interface AppData {
   foods: Food[]

@@ -1,5 +1,5 @@
-import { sameWeek } from './dates'
-import type { DayPlan, Food, Layout, Picks, Section } from './types'
+import { sameWeek } from './dates.js'
+import type { DayPlan, Food, Layout, Picks, Section } from './types.js'
 
 /** Weekly limit for a new food. */
 export const DEFAULT_WEEKLY_LIMIT = 3

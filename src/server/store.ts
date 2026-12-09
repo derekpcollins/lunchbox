@@ -1,4 +1,4 @@
-import type { AppData } from '../app/state'
+import type { AppData } from '../app/state.js'
 
 export interface Stored {
   data: AppData | null

@@ -1,7 +1,7 @@
-import { applyChange, tidy, type Change } from '../app/ops'
-import type { AppData } from '../app/state'
-import { DEFAULT_KID, DEFAULT_LAYOUT } from '../domain/seed'
-import type { Store } from './store'
+import { applyChange, tidy, type Change } from '../app/ops.js'
+import type { AppData } from '../app/state.js'
+import { DEFAULT_KID, DEFAULT_LAYOUT } from '../domain/seed.js'
+import type { Store } from './store.js'
 
 const ctx = { layout: DEFAULT_LAYOUT, kidId: DEFAULT_KID.id }
 const MAX_TRIES = 5

@@ -1,6 +1,6 @@
-import { codeMatches } from '../src/server/auth'
-import { memoryStore, upstashStore, type Store } from '../src/server/store'
-import { parseRequest, sync, SyncConflict } from '../src/server/sync'
+import { codeMatches } from '../src/server/auth.js'
+import { memoryStore, upstashStore, type Store } from '../src/server/store.js'
+import { parseRequest, sync, SyncConflict } from '../src/server/sync.js'
 
 // Upstash added through the Vercel Marketplace sets one of these pairs.
 function store(): Store | null {

@@ -1,6 +1,6 @@
-import { seededRng } from '../domain/rules'
-import type { Food } from '../domain/types'
-import { cycleFood, deleteFood, ensurePlan, migrateSeed, prunePlans, saveFood, setInStock, type AppData, type PlanContext } from './state'
+import { seededRng } from '../domain/rules.js'
+import type { Food } from '../domain/types.js'
+import { cycleFood, deleteFood, ensurePlan, migrateSeed, prunePlans, saveFood, setInStock, type AppData, type PlanContext } from './state.js'
 
 /**
  * One change to the shared data. The phone applies it right away for an

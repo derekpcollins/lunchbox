@@ -42,6 +42,7 @@ A small mobile-first web app that suggests what goes in each section of a kid's 
 ## Gotchas
 
 - `/api/sync` runs the same state code as the phone. A new kind of change needs an `Op` case in `src/app/ops.ts` and its name in `OPS` in `src/server/sync.ts`.
+- Files the server loads (api/, src/server/, src/app/ops.ts, src/app/state.ts, src/domain/) must import each other with a `.js` extension (`'./rules.js'`). Vercel runs them as plain Node modules, which need it; without it the function crashes with ERR_MODULE_NOT_FOUND.
 - Locally, `/api/sync` isn't served by `npm run dev`; it falls back to an in-memory store when run outside Vercel.
 
 - Adding a seed food or pairing: add it to SEED_FOODS, bump SEED_VERSION and list it in SEED_ADDITIONS or SEED_PAIRINGS, or existing devices won't get it.
