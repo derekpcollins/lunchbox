@@ -4,6 +4,11 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 ## Decisions
 
+- 2026-12-09: Sync between Derek's and his wife's phones (pulled forward from v2). The server holds one shared copy; the phone applies each change instantly and sends it to `/api/sync`, which runs the same pure functions (`src/app/ops.ts`) with the same random seed, so both get the same picks. Saves use a version check and retry, so two phones saving at once never lose a change. Why: simplest design that lets new foods, stock and lunch picks show up on both phones.
+- 2026-12-09: Changes need a connection; viewing works offline (last copy kept on the phone). Why: Derek agreed to drop offline editing; it removes merging, conflict rules and remembered deletions.
+- 2026-12-09: Storage is Upstash Redis (free tier) added through the Vercel Marketplace, used over its REST API with no client library. Keys: `lunchbox:data`, `lunchbox:version`. Why: Derek said yes; one small shared record fits a key-value store.
+- 2026-12-09: Access is a household code: Vercel env var `SYNC_CODE` (secret), sent by the app as the `x-household-code` header; case and surrounding spaces ignored. Why: the app is public, so the server needs a lock; two people, no accounts needed.
+
 - 2026-12-09: Production is public at https://lunchbox-murex.vercel.app so Derek's wife can open it without a Vercel account. Previews and per-deployment URLs (including lunchbox-derek-p-collins-projects.vercel.app) still need a Vercel login (Vercel "Standard Protection", `all_except_custom_domains`; no setting change was needed). Why: Derek asked; the app holds no secrets and all data stays on each device.
 
 - 2026-12-09: Lunch screen draws the boxes like the real ones (visual lunchbox). Built first as an experiment on its own branch; Derek tried it and chose to keep it. Each box can carry an optional picture layout (`visual` on `Box`: CSS grid areas named by section id, measured from Derek's photos); boxes without one fall back to the list. Tap and press-and-hold work the same. Box labels are hidden on screen (kept for screen readers) since the shapes make each box obvious. The list stays as the fallback for layouts without a picture (e.g. a second kid's box in v2). Why: faster to read at a glance and matches what's packed.
@@ -49,7 +54,7 @@ Newest first. One line each: what was chosen, and why.
 
 - Repo: derekpcollins/lunchbox (private), default branch `main`, protected (PR required, enforce for admins, no force-push or deletion, CI `build` required once it has run), auto-delete merged branches.
 - Hosting: Vercel project `lunchbox`. Public production URL: https://lunchbox-murex.vercel.app. Previews on every branch; previews and per-deployment URLs require a Vercel login.
-- Secrets needed (names only): none.
+- Secrets needed (names only): `SYNC_CODE` (household code). Upstash's REST URL and token come from the Marketplace integration (`KV_REST_API_URL`/`KV_REST_API_TOKEN`, or `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`).
 - Build and tests: `npm run lint`, `npm test`, `npm run build`.
 
 ## Rules as specified
@@ -93,6 +98,6 @@ Later: v2 items above.
 
 ## Next steps
 
-1. Derek installs production on his iPhone (sign in to Vercel once inside the app) and tests in airplane mode.
-2. Derek merges PR #11 (visual lunchbox).
-3. Then plan v2 (Reminders, second parent with sync on Vercel, multiple kids).
+1. Sync: PR A (server, `/api/sync`), then Derek adds Upstash and `SYNC_CODE` in Vercel, then PR B (app uses it: household code field, offline viewing).
+2. Derek reinstalls the Home Screen app from the public URL (https://lunchbox-murex.vercel.app) and tests offline viewing.
+3. Then plan the rest of v2 (Reminders, multiple kids).
