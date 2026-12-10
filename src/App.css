@@ -409,6 +409,126 @@
   font-weight: 400;
 }
 
+/* Packed! button, packed status and lids. */
+.packed-button {
+  width: 100%;
+  font-size: var(--font-size-lg);
+  margin: 0 0 var(--space-md);
+}
+
+.packed-status {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-md);
+  margin: 0 0 var(--space-md);
+}
+
+.packed-label {
+  font-weight: 600;
+  color: var(--color-tag-preferred);
+}
+
+.box-picture {
+  perspective: 900px;
+}
+
+.tray {
+  position: relative;
+}
+
+.lid {
+  position: absolute;
+  inset: 0;
+  padding: var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transform-origin: top center;
+  transition:
+    transform 0.45s ease,
+    opacity 0.45s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lid:focus-visible {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: 2px;
+}
+
+/* Brushed steel with the compartment pattern pressed into it. */
+.lid--steel {
+  background: linear-gradient(160deg, var(--color-box-steel-well), var(--color-box-steel-shell) 55%, var(--color-box-steel-well));
+  box-shadow: inset 0 0 0 1px var(--color-box-steel-edge);
+}
+
+.lid-grid {
+  display: grid;
+  gap: var(--space-sm);
+  width: 100%;
+  height: 100%;
+}
+
+.lid-panel {
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, var(--color-box-steel-shell), var(--color-box-steel-well));
+  box-shadow:
+    inset 0 1px 0 var(--color-box-steel-well),
+    0 1px 2px var(--color-box-steel-edge);
+}
+
+/* Flat, plain green. */
+.lid--snack {
+  background: var(--color-box-snack-shell);
+}
+
+.lid--open {
+  transform: rotateX(-88deg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lid--closing {
+  animation: lid-close 0.55s cubic-bezier(0.3, 1.4, 0.6, 1) both;
+}
+
+.box-picture + .box-picture .lid--closing {
+  animation-delay: 0.12s;
+}
+
+@keyframes lid-close {
+  from {
+    transform: rotateX(-88deg);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: rotateX(0);
+    opacity: 1;
+  }
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lid {
+    transition: none;
+  }
+
+  .lid--closing {
+    animation: none;
+  }
+}
+
 /* Person icon, top left of the Lunch and Foods headers. */
 .account-button {
   position: absolute;

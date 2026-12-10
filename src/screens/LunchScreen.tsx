@@ -4,6 +4,7 @@ import type { Lunchbox } from '../app/useLunchbox'
 import { BoxCard } from '../components/BoxCard'
 import { AccountButton } from '../components/AccountButton'
 import { BoxPicture } from '../components/BoxPicture'
+import { Confetti } from '../components/Confetti'
 import { RestockList } from '../components/RestockList'
 import { Sheet } from '../components/Sheet'
 import { dayLabel, longDate } from '../domain/dates'
@@ -12,8 +13,14 @@ import { layoutSections, sectionOptions } from '../domain/rules'
 export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => void }) {
   const [selected, setSelected] = useState(0)
   const [pressed, setPressed] = useState<string | null>(null)
+  /** Packed boxes whose lid is lifted to look inside, for one day. */
+  const [openLids, setOpenLids] = useState<{ date: string; ids: Set<string> }>({ date: '', ids: new Set() })
+  /** The day that was just packed here, so its lids animate closed once. */
+  const [closingDay, setClosingDay] = useState<string | null>(null)
+  const [confetti, setConfetti] = useState(0)
   const date = lb.days[selected]
   const plan = lb.data ? findPlan(lb.data, lb.kidId, date) : undefined
+  const packed = Boolean(plan?.packed)
   const foodsById = useMemo(() => new Map((lb.data?.foods ?? []).map((f) => [f.id, f])), [lb.data?.foods])
 
   const optionCounts = useMemo(() => {
@@ -31,6 +38,25 @@ export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
   useEffect(() => {
     if (loaded) ensure(date)
   }, [loaded, date, ensure])
+
+  // Lids start closed on every day; lifting one only lasts while that day is shown.
+  const isOpen = (boxId: string) => openLids.date === date && openLids.ids.has(boxId)
+  const toggleLid = (boxId: string) => {
+    setClosingDay(null)
+    setOpenLids((open) => {
+      const ids = new Set(open.date === date ? open.ids : [])
+      if (ids.has(boxId)) ids.delete(boxId)
+      else ids.add(boxId)
+      return { date, ids }
+    })
+  }
+
+  const packIt = () => {
+    lb.pack(date)
+    setOpenLids({ date, ids: new Set() })
+    setClosingDay(date)
+    setConfetti((n) => n + 1)
+  }
 
   return (
     <main>
@@ -55,17 +81,42 @@ export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
               picks: plan.picks,
               foodsById,
               optionCounts,
-              onCycle: (sectionId: string) => lb.cycle(date, sectionId),
-              onLongPress: setPressed,
+              onCycle: (sectionId: string) => !packed && lb.cycle(date, sectionId),
+              onLongPress: (sectionId: string) => !packed && setPressed(sectionId),
             }
             return box.visual ? (
-              <BoxPicture key={box.id} box={{ ...box, visual: box.visual }} {...props} />
+              <BoxPicture
+                key={box.id}
+                box={{ ...box, visual: box.visual }}
+                {...props}
+                packed={packed}
+                open={isOpen(box.id)}
+                closing={closingDay === date}
+                onToggleLid={() => toggleLid(box.id)}
+              />
             ) : (
               <BoxCard key={box.id} box={box} {...props} />
             )
           })}
         </div>
       )}
+
+      {plan &&
+        (packed ? (
+          <div className="packed-status" role="status">
+            <span className="packed-label">
+              <span aria-hidden="true">✓</span> Packed
+            </span>
+            <button type="button" className="link-button" onClick={() => lb.unpack(date)}>
+              Unpack
+            </button>
+          </div>
+        ) : (
+          <button type="button" className="sheet-action packed-button" onClick={packIt}>
+            Packed!
+          </button>
+        ))}
+      <Confetti burst={confetti} />
 
       {lb.data && <RestockList foods={outOfStock(lb.data)} onRestock={lb.restock} />}
 

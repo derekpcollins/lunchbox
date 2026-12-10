@@ -5,14 +5,16 @@ interface Props {
   section: Section
   food: Food | undefined
   canCycle: boolean
+  /** Packed: shows what's inside; a tap closes the lid instead of cycling. */
+  readOnly?: boolean
   onCycle: () => void
   onLongPress: () => void
 }
 
 /** One compartment of a box picture. Tap for the next food, hold if you're out. */
-export function Compartment({ section, food, canCycle, onCycle, onLongPress }: Props) {
+export function Compartment({ section, food, canCycle, readOnly = false, onCycle, onLongPress }: Props) {
   const press = useLongPress(
-    () => canCycle && onCycle(),
+    () => (readOnly || canCycle) && onCycle(),
     () => food && onLongPress(),
   )
   return (
@@ -20,8 +22,12 @@ export function Compartment({ section, food, canCycle, onCycle, onLongPress }: P
       type="button"
       className="compartment"
       style={{ gridArea: section.id }}
-      aria-disabled={!canCycle}
-      aria-label={`${section.name}: ${food ? food.name : 'nothing'}.${canCycle ? ' Tap for the next option.' : ''}${food ? ' Press and hold if you are out.' : ''}`}
+      aria-disabled={!canCycle && !readOnly}
+      aria-label={
+        readOnly
+          ? `${section.name}: ${food ? food.name : 'nothing'}. Packed. Tap to close the lid.`
+          : `${section.name}: ${food ? food.name : 'nothing'}.${canCycle ? ' Tap for the next option.' : ''}${food ? ' Press and hold if you are out.' : ''}`
+      }
       {...press}
     >
       <span className={food ? 'compartment-food' : 'compartment-food compartment-food--empty'}>
