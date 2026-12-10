@@ -39,7 +39,6 @@ export function SyncCard({ sync }: { sync: Lunchbox['sync'] }) {
     }
     return (
       <form className="box sync-card" onSubmit={submit}>
-        <h2 className="sync-title">Share with family</h2>
         <p className="sync-text">Keep foods, stock and lunches the same on every phone. Paste the invite link you were sent, or type the household code.</p>
         <label className="visually-hidden" htmlFor="household-code">
           Invite link or household code
@@ -84,10 +83,8 @@ export function SyncCard({ sync }: { sync: Lunchbox['sync'] }) {
   }
 
   return (
-    <section className="box sync-card" aria-labelledby="sync-title">
-      <h2 className="sync-title" id="sync-title">
-        Shared with family
-      </h2>
+    <section className="box sync-card" aria-label="Sharing status">
+      <p className="sync-title">This phone is shared with your family</p>
       <p className={`sync-text${sync.state === 'badCode' || sync.state === 'error' ? ' sync-error' : ''}`} role="status">
         {statusText(sync)}
       </p>

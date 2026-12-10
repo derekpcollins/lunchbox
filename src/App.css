@@ -409,6 +409,43 @@
   font-weight: 400;
 }
 
+/* Person icon, top left of the Lunch and Foods headers. */
+.account-button {
+  position: absolute;
+  top: calc(var(--space-sm) + env(safe-area-inset-top));
+  left: var(--space-sm);
+  display: grid;
+  place-items: center;
+  width: var(--size-tap-min);
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-default);
+  cursor: pointer;
+}
+
+.account-button:active {
+  transform: scale(0.96);
+}
+
+.account-button:focus-visible {
+  outline: 2px solid var(--color-text-default);
+  outline-offset: 2px;
+}
+
+.account-dot {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-tag-out);
+  box-shadow: 0 0 0 2px var(--color-surface-header);
+}
+
 .screen-note {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
@@ -659,6 +696,7 @@
 
 .sync-title {
   font-size: var(--font-size-md);
+  font-weight: 600;
   margin: 0;
 }
 

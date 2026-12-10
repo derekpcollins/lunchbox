@@ -9,7 +9,7 @@ A small mobile-first web app that suggests what goes in each section of a kid's 
 - src/domain/: types, seed data, dates and the rules engine (pure, no React)
 - src/app/: app state functions, sync changes (ops.ts, shared with the server), IndexedDB storage, the useLunchbox hook
 - src/server/ and api/sync.ts: the sync server (Vercel function, Upstash Redis store, household-code check)
-- src/screens/: Lunch and Foods screens, food editor
+- src/screens/: Lunch and Foods screens, food editor, Family sharing (`#family`, opened from the person icon)
 - src/components/: shared UI (box card, rows, sheet, bottom nav)
 - src/test/: Vitest unit tests
 - design/tokens.json: all styling values (mirrored as CSS variables in src/index.css)

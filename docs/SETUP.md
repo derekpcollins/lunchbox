@@ -4,6 +4,8 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 ## Decisions
 
+- 2026-12-10: Family sharing moved off the Foods tab to its own screen (`#family`), opened from a person icon at the top left of the Lunch and Foods headers. A red dot on the icon means not connected or can't sync. The screen explains that iPhone invite links open in Safari and how to paste one into the Home Screen app. Why: Derek asked; his wife's Home Screen app wasn't connected because the link had opened in Safari.
+
 - 2026-12-10: Joining is a one-tap invite link (`/#join=<code>`) sent from a connected phone, or the link or code pasted into the "Share with family" card on the Foods tab. The code sits after `#`, so it never reaches a server log, and it's removed from the address bar after joining. The first phone to connect uploads its data as the starting copy; later phones get the shared copy. Why: Derek said yes; nobody types a code.
 - 2026-12-10: A failed change (offline or server error) is undone on the phone with a short message; opening a day offline still shows a local suggestion. Phones fetch the other phone's changes when the app comes to the front, when the connection returns, and every minute while open. Why: "changes need a connection, viewing works offline".
 
