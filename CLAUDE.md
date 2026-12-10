@@ -7,7 +7,8 @@ A small mobile-first web app that suggests what goes in each section of a kid's 
 ## Structure
 
 - src/domain/: types, seed data, dates and the rules engine (pure, no React)
-- src/app/: app state functions, IndexedDB storage, the useLunchbox hook
+- src/app/: app state functions, sync changes (ops.ts, shared with the server), IndexedDB storage, the useLunchbox hook
+- src/server/ and api/sync.ts: the sync server (Vercel function, Upstash Redis store, household-code check)
 - src/screens/: Lunch and Foods screens, food editor
 - src/components/: shared UI (box card, rows, sheet, bottom nav)
 - src/test/: Vitest unit tests
@@ -30,15 +31,19 @@ A small mobile-first web app that suggests what goes in each section of a kid's 
 - All styling uses tokens from `design/tokens.json`. Never hard-code colours, sizes or spacing.
 - Reuse existing components before creating new ones.
 - Never add a dependency without noting why in `docs/SETUP.md`.
-- Data stays on the device (IndexedDB) in v1. No backend, no network calls at runtime.
+- Shared data lives on the server (`/api/sync`); the phone keeps a copy for offline viewing. Every change to shared data goes through an `Op` in `src/app/ops.ts` so the phone and server apply it the same way.
 - The suggestion rules (no repeat within a day, per-food weekly limit of 1–5 per Mon–Fri week, preferred first) live in one pure module with unit tests for every rule.
-- Secrets live only in `.env.local` and Vercel. Never commit or print them; `.env.example` lists the names (none yet).
+- Secrets live only in `.env.local` and Vercel. Never commit or print them; `.env.example` lists the names.
 
 ## Workflow
 
 - `docs/SETUP.md` is the decision log: decisions and why, current state, open items, next steps. Read it before setup, infra or planning work, and update it in the same commit as the work.
 
 ## Gotchas
+
+- `/api/sync` runs the same state code as the phone. A new kind of change needs an `Op` case in `src/app/ops.ts` and its name in `OPS` in `src/server/sync.ts`.
+- Files the server loads (api/, src/server/, src/app/ops.ts, src/app/state.ts, src/domain/) must import each other with a `.js` extension (`'./rules.js'`). Vercel runs them as plain Node modules, which need it; without it the function crashes with ERR_MODULE_NOT_FOUND.
+- Locally, `/api/sync` isn't served by `npm run dev`; it falls back to an in-memory store when run outside Vercel.
 
 - Adding a seed food or pairing: add it to SEED_FOODS, bump SEED_VERSION and list it in SEED_ADDITIONS or SEED_PAIRINGS, or existing devices won't get it.
 - Changing the saved data shape incompatibly: bump the storage KEY in src/app/storage.ts (this wipes saved data on devices), or write a migration.

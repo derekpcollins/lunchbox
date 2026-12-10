@@ -1,5 +1,5 @@
-import { DEFAULT_WEEKLY_LIMIT } from './rules'
-import type { Food, Kid, Layout } from './types'
+import { DEFAULT_WEEKLY_LIMIT } from './rules.js'
+import type { Food, Kid, Layout } from './types.js'
 
 export const DEFAULT_LAYOUT: Layout = {
   id: 'default',
