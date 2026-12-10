@@ -55,9 +55,9 @@ func render(size S: Int, artWidth share: Double, name: String) {
   CGImageDestinationAddImage(dest, c.makeImage()!, nil)
   CGImageDestinationFinalize(dest)
 }
-render(size: 1024, artWidth: 0.70, name: "preview-1024.png")
-render(size: 512, artWidth: 0.70, name: "pwa-512.png")
-render(size: 192, artWidth: 0.70, name: "pwa-192.png")
-render(size: 180, artWidth: 0.70, name: "apple-touch-icon.png")
+render(size: 1024, artWidth: 0.76, name: "preview-1024.png")
+render(size: 512, artWidth: 0.76, name: "pwa-512.png")
+render(size: 192, artWidth: 0.76, name: "pwa-192.png")
+render(size: 180, artWidth: 0.76, name: "apple-touch-icon.png")
 render(size: 512, artWidth: 0.58, name: "maskable-512.png") // fits Android's round crop
-render(size: 64, artWidth: 0.80, name: "favicon-64.png")
+render(size: 64, artWidth: 0.86, name: "favicon-64.png")
