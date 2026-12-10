@@ -4,6 +4,7 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 ## Decisions
 
+- 2026-12-10: New app icon from Derek's artwork: glossy red lunch box on yellow with a subtle vertical gradient (#FFD54A top to #F6A900 bottom, around the app's #FDBC02) and a soft shadow, in the style of the iOS Books icon. The source art is slightly see-through with a faint glow, so the box is flattened to how it looks on white and the glow dropped. Box at 70% of the icon width (maskable 58% for Android's round crop, favicon 80%). Built by `design/make-icons.swift` (macOS frameworks only, no dependency); source in `design/app-icon-source.webp`. Why: Derek's new icon.
 - 2026-12-10: The Family sharing button uses a two-person icon instead of one person. Switch to a gear and a "Settings" screen (with Family sharing as one section) once v2 adds real settings like Reminders. Why: the screen only holds sharing; one person read as "my account".
 - 2026-12-10: Every screen has the same 24px gap under the header. Foods shows "N foods across N sections" centered under the list (no "Tap one to edit" hint). The food form saves with a big Save button at the bottom (same style as Packed!, shared `big-action` class) instead of Save in the header, for both new and edited foods; form errors show just above it. Why: Derek's polish pass; errors at the top would be off-screen from a bottom button.
 - 2026-12-10: Each day card carries its own status at the bottom, so it swipes with the boxes: today shows Packed! (or ✓ Packed, with Unpack for 10s); any packed day shows ✓ Packed; future days show nothing (only today can be packed). The day labels (Today/Tomorrow/Yesterday) and ‹ › arrows are gone; the Today box stays as the way back. Packed! is bigger again (56px, large text). Why: Derek and his wife are the only users and know it swipes; frees space.
@@ -112,12 +113,13 @@ Newest first. One line each: what was chosen, and why.
 12. Swipe between days. Done (PR #18).
 13. Card swiping, no-scroll Lunch, header boxes. Done (PR #19).
 14. Status swipes with each card, no day labels or arrows, bigger Packed!. Done (PR #20).
-15. Polish: header spacing, food count footer, big Save. In review.
+15. Polish: header spacing, food count footer, big Save. Done (PR #21).
+16. New app icon. In review.
 
 Later: v2 items above.
 
 ## Next steps
 
-1. Derek reviews and merges the polish PR.
+1. Derek reviews and merges the new icon PR, then re-adds the Home Screen app to see the new icon (iOS caches it).
 2. Derek's wife connects her Home Screen app: open the app, tap the person icon, paste the invite link. (Invite links open in Safari, which has separate storage from the Home Screen app.)
 3. Later v2: Reminders, multiple kids.
