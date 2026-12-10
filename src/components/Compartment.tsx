@@ -25,7 +25,7 @@ export function Compartment({ section, food, canCycle, readOnly = false, onCycle
       aria-disabled={!canCycle && !readOnly}
       aria-label={
         readOnly
-          ? `${section.name}: ${food ? food.name : 'nothing'}. Packed. Tap to close the lid.`
+          ? `${section.name}: ${food ? food.name : 'nothing'}. View only. Tap to close the lid.`
           : `${section.name}: ${food ? food.name : 'nothing'}.${canCycle ? ' Tap for the next option.' : ''}${food ? ' Press and hold if you are out.' : ''}`
       }
       {...press}

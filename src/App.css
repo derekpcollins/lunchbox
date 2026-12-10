@@ -14,28 +14,99 @@
   margin: 0 0 var(--space-sm);
 }
 
-.day-tabs {
+/* Room for the person icon on the left and the Today pill on the right. */
+.app-date--paged {
+  padding: 0 68px;
+}
+
+.day-nav {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-xs);
+  grid-template-columns: var(--size-tap-min) 1fr var(--size-tap-min);
+  align-items: center;
   padding: var(--space-xs);
   background: var(--color-surface-header-track);
   border-radius: var(--radius-pill);
 }
 
-.day-tab {
+.day-label {
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+}
+
+.day-arrow {
   font: inherit;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  height: 36px;
   border: 0;
   border-radius: var(--radius-pill);
-  padding: var(--space-sm) var(--space-md);
-  background: transparent;
+  background: var(--color-surface-raised);
   color: var(--color-text-default);
   cursor: pointer;
 }
 
-.day-tab[aria-selected='true'] {
-  background: var(--color-surface-raised);
+.day-arrow:disabled {
+  background: transparent;
+  opacity: 0.35;
+  cursor: default;
+}
+
+.day-arrow:focus-visible,
+.today-button:focus-visible {
+  outline: 2px solid var(--color-text-default);
+  outline-offset: 2px;
+}
+
+/* Jump back to the first plannable day; mirrors the person icon on the left. */
+.today-button {
+  position: absolute;
+  top: calc(var(--space-sm) + env(safe-area-inset-top) + 4px);
+  right: var(--space-sm);
+  font: inherit;
+  font-size: var(--font-size-sm);
   font-weight: 600;
+  height: 32px;
+  padding: 0 var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text-default);
+  cursor: pointer;
+}
+
+/* Horizontal swipes page between days; vertical scrolling still works. */
+.day-swipe {
+  touch-action: pan-y;
+}
+
+.slide-next {
+  animation: slide-from-right 220ms ease-out;
+}
+
+.slide-prev {
+  animation: slide-from-left 220ms ease-out;
+}
+
+@keyframes slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-next,
+  .slide-prev {
+    animation: none;
+  }
 }
 
 .box {
