@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Lunchbox } from '../app/useLunchbox'
+import { SyncCard } from '../components/SyncCard'
 import { DEFAULT_WEEKLY_LIMIT, layoutSections } from '../domain/rules'
 import type { Food } from '../domain/types'
 import { FoodEditor } from './FoodEditor'
@@ -58,6 +59,7 @@ export function FoodsScreen({ lb }: { lb: Lunchbox }) {
           </svg>
         </button>
       </header>
+      <SyncCard sync={lb.sync} />
       <p className="screen-note">
         {foods.length} foods across {layoutSections(lb.layout).length} sections. Tap one to edit it.
       </p>

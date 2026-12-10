@@ -2,13 +2,16 @@ import { codeMatches } from '../src/server/auth.js'
 import { memoryStore, upstashStore, type Store } from '../src/server/store.js'
 import { parseRequest, sync, SyncConflict } from '../src/server/sync.js'
 
+let local: Store | undefined
+
 // Upstash added through the Vercel Marketplace sets one of these pairs.
 function store(): Store | null {
   const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
   const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN
   // Production and preview share one database, so each keeps its own copy.
   if (url && token) return upstashStore(url, token, process.env.VERCEL_ENV ?? 'local')
-  return process.env.VERCEL ? null : memoryStore()
+  // Outside Vercel (local dev), one in-memory copy for as long as the server runs.
+  return process.env.VERCEL ? null : (local ??= memoryStore())
 }
 
 function json(body: unknown, status = 200): Response {

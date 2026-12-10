@@ -1,6 +1,6 @@
 import type { AppData } from './state'
 
-// Minimal IndexedDB key-value store. Everything lives on this device.
+// Minimal IndexedDB key-value store: this device's copy of the data, plus the household code.
 const DB_NAME = 'lunchbox'
 const STORE = 'kv'
 // Bump when the saved shape changes incompatibly (v3: no packed flag).
@@ -41,6 +41,25 @@ export async function saveData(data: AppData): Promise<void> {
     await withStore('readwrite', (s) => s.put(data, KEY))
   } catch {
     // Storage unavailable; the app keeps working for this session.
+  }
+}
+
+const CODE_KEY = 'household-code'
+
+export async function loadCode(): Promise<string | null> {
+  try {
+    return (await withStore<string | undefined>('readonly', (s) => s.get(CODE_KEY))) ?? null
+  } catch {
+    return null
+  }
+}
+
+export async function saveCode(code: string | null): Promise<void> {
+  try {
+    if (code) await withStore('readwrite', (s) => s.put(code, CODE_KEY))
+    else await withStore('readwrite', (s) => s.delete(CODE_KEY))
+  } catch {
+    // Storage unavailable; the code lasts for this session only.
   }
 }
 
