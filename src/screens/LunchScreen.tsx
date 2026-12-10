@@ -110,8 +110,16 @@ export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
       <header className="app-header lunch-header">
         <AccountButton state={lb.sync.state} onOpen={onFamily} />
         {date !== home && (
-          <button type="button" className="today-button" onClick={() => show(home)}>
+          <button
+            type="button"
+            className="today-button"
+            aria-label={`Go to ${dayLabel(home, lb.today)}`}
+            onClick={() => show(home)}
+          >
+            {/* The chevron points the way you'd travel, so it reads as "go to", not a tag. */}
+            {date > home && <span aria-hidden="true">‹ </span>}
             {dayLabel(home, lb.today)}
+            {date < home && <span aria-hidden="true"> ›</span>}
           </button>
         )}
         <h1 className="app-date" aria-live="polite">
