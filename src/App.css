@@ -100,11 +100,11 @@ html.no-scroll body {
   container-type: size;
 }
 
-/* Shrink the boxes so both fit the space above the status: about 49px of trays and
-   gaps plus 1.34 x the width (lunch box 1.4:1, snack box 1.6:1). */
-.day-pane .boxes {
-  width: min(100%, (100cqh - 56px) / 1.34);
-  margin-inline: auto;
+/* Boxes stay full width. If both don't fit above the status at their natural
+   shape, each gets shorter (never narrower), keeping its share of the height.
+   56px covers the trays' padding and the gaps between boxes. */
+.day-pane .tray-grid {
+  max-height: calc((100cqh - 56px) * var(--share, 1));
 }
 
 /* Keeps the same height whether it shows Packed! or Packed + Unpack. */
@@ -975,8 +975,8 @@ html.no-scroll body {
     align-items: start;
   }
 
-  /* Side by side, the taller (lunch) box is about 0.43 x the row width. */
-  .day-pane .boxes {
-    width: min(100%, (100cqh - 60px) * 2.3);
+  /* Side by side, each box can use the full height. */
+  .day-pane .tray-grid {
+    max-height: calc(100cqh - 40px);
   }
 }

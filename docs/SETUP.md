@@ -4,6 +4,7 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 ## Decisions
 
+- 2026-12-10: Boxes are always full width (like the Packed! button). When the screen is short (e.g. Safari with its toolbars), they get shorter instead of narrower, each keeping its share of the height by its shape; on tall screens they keep their real 1.4:1 and 1.6:1 shapes. Why: Derek saw narrow boxes in Safari on his iPhone.
 - 2026-12-10: New app icon from Derek's artwork: glossy red lunch box on yellow with a subtle vertical gradient (#FFD54A top to #F6A900 bottom, around the app's #FDBC02) and a soft shadow, in the style of the iOS Books icon. The source art is slightly see-through with a faint glow, so the box is flattened to how it looks on white and the glow dropped. Box at 70% of the icon width (maskable 58% for Android's round crop, favicon 80%). Built by `design/make-icons.swift` (macOS frameworks only, no dependency); source in `design/app-icon-source.webp`. Why: Derek's new icon.
 - 2026-12-10: The Family sharing button uses a two-person icon instead of one person. Switch to a gear and a "Settings" screen (with Family sharing as one section) once v2 adds real settings like Reminders. Why: the screen only holds sharing; one person read as "my account".
 - 2026-12-10: Every screen has the same 24px gap under the header. Foods shows "N foods across N sections" centered under the list (no "Tap one to edit" hint). The food form saves with a big Save button at the bottom (same style as Packed!, shared `big-action` class) instead of Save in the header, for both new and edited foods; form errors show just above it. Why: Derek's polish pass; errors at the top would be off-screen from a bottom button.
@@ -114,7 +115,8 @@ Newest first. One line each: what was chosen, and why.
 13. Card swiping, no-scroll Lunch, header boxes. Done (PR #19).
 14. Status swipes with each card, no day labels or arrows, bigger Packed!. Done (PR #20).
 15. Polish: header spacing, food count footer, big Save. Done (PR #21).
-16. New app icon. In review.
+16. New app icon. In review (PR #22).
+17. Full-width boxes on short screens. In review.
 
 Later: v2 items above.
 

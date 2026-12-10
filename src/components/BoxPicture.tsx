@@ -16,6 +16,8 @@ interface Props {
   /** Play the lid-closing animation (right after tapping Packed!). */
   closing?: boolean
   onToggleLid?: () => void
+  /** This box's share of the height when the boxes must squeeze to fit (0–1). */
+  heightShare?: number
 }
 
 /** A box drawn like the real one, with a compartment per section, and a lid once packed. */
@@ -30,6 +32,7 @@ export function BoxPicture({
   open = false,
   closing = false,
   onToggleLid,
+  heightShare,
 }: Props) {
   const { look, columns, rows, areas, aspect } = box.visual
   const grid = {
@@ -44,7 +47,7 @@ export function BoxPicture({
         {box.name}
       </h2>
       <div className={`tray tray--${look}`}>
-        <div className="tray-grid" style={{ ...grid, aspectRatio: String(aspect) }} inert={packed && !open}>
+        <div className="tray-grid" style={{ ...grid, aspectRatio: String(aspect), '--share': heightShare } as React.CSSProperties} inert={packed && !open}>
           {box.sections.map((section) => (
             <Compartment
               key={section.id}
