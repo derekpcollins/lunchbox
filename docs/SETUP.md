@@ -4,6 +4,7 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 ## Decisions
 
+- 2026-12-10: Each day card carries its own status at the bottom, so it swipes with the boxes: today shows Packed! (or ✓ Packed, with Unpack for 10s); any packed day shows ✓ Packed; future days show nothing (only today can be packed). The day labels (Today/Tomorrow/Yesterday) and ‹ › arrows are gone; the Today box stays as the way back. Packed! is bigger again (56px, large text). Why: Derek and his wife are the only users and know it swipes; frees space.
 - 2026-12-10: Days are cards: the boxes follow your finger and the neighbouring day slides in from the edge; let go past a quarter of the width (or flick) to move, otherwise it springs back; at the first/last day it stretches and springs back. Arrows slide the same way. The next upcoming day is planned on load so it's ready to peek at. Why: Derek asked for card-style swiping.
 - 2026-12-10: The Lunch screen fits the window and doesn't scroll: the boxes shrink to the space between the header and the Packed! button. The "Out of stock" list moved to the top of the Foods tab. Why: Derek wants no scrolling on Lunch; Foods already marks those foods "Out".
 - 2026-12-10: Header buttons are boxes: the person icon sits in a quiet dark-yellow box (like the + on Foods, without the red), and "Today" is the same box in the right-hand slot, with a chevron pointing the way you'd go ("‹ Today" from Tomorrow, "Today ›" from earlier days) so it reads as a button, not a tag. Packed! button is a bit smaller. The day label and arrows have no background, and the arrows are faint (swiping is the main way to move). Why: Derek's call; consistent header on both tabs.
@@ -107,12 +108,13 @@ Newest first. One line each: what was chosen, and why.
 10. Sync between phones (PRs #13–#15), family screen (PR #16). Done.
 11. Packed! with lids and confetti. Done (PR #17).
 12. Swipe between days. Done (PR #18).
-13. Card swiping, no-scroll Lunch, header boxes. In review.
+13. Card swiping, no-scroll Lunch, header boxes. Done (PR #19).
+14. Status swipes with each card, no day labels or arrows, bigger Packed!. In review (PR #20).
 
 Later: v2 items above.
 
 ## Next steps
 
-1. Derek reviews and merges the card-swiping PR.
+1. Derek reviews and merges PR #20.
 2. Derek's wife connects her Home Screen app: open the app, tap the person icon, paste the invite link. (Invite links open in Safari, which has separate storage from the Home Screen app.)
 3. Later v2: Reminders, multiple kids.

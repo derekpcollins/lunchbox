@@ -7,7 +7,7 @@ import { BoxPicture } from '../components/BoxPicture'
 import { Confetti } from '../components/Confetti'
 import { useDayPager } from '../components/useDayPager'
 import { Sheet } from '../components/Sheet'
-import { addDays, dayLabel, longDate } from '../domain/dates'
+import { dayLabel, longDate } from '../domain/dates'
 import { layoutSections, sectionOptions } from '../domain/rules'
 
 /** How long Unpack shows after tapping Packed!; after that the day is final. */
@@ -35,10 +35,7 @@ export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
   const home = lb.days[0]
   const date = picked && days.includes(picked) ? picked : home
   const index = days.indexOf(date)
-  /** Earlier days are view only, like a packed day. */
-  const past = date < home
   const plan = lb.data ? findPlan(lb.data, lb.kidId, date) : undefined
-  const packed = Boolean(plan?.packed)
 
   const show = (next: string) => {
     setPicked(next)
@@ -125,27 +122,6 @@ export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
         <h1 className="app-date" aria-live="polite">
           {longDate(date)}
         </h1>
-        <div className="day-nav">
-          <button
-            type="button"
-            className="day-arrow"
-            aria-label="Previous day"
-            disabled={index <= 0}
-            onClick={() => pager.go(-1)}
-          >
-            ‹
-          </button>
-          <p className="day-label">{past ? pastLabel(date, lb.today) : dayLabel(date, lb.today)}</p>
-          <button
-            type="button"
-            className="day-arrow"
-            aria-label="Next day"
-            disabled={index >= days.length - 1}
-            onClick={() => pager.go(1)}
-          >
-            ›
-          </button>
-        </div>
       </header>
 
       <div className="day-pager" {...pager.handlers}>
@@ -153,9 +129,11 @@ export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
           {panes.map((d, i) => {
             const current = i === 1
             const p = d && lb.data ? findPlan(lb.data, lb.kidId, d) : undefined
+            // Earlier days are view only, like a packed day.
             const lockedDay = d ? Boolean(p?.packed) || d < home : true
             return (
               <div key={d ?? `edge-${i}`} className="day-pane" inert={!current} aria-hidden={!current}>
+                <div className="pane-boxes">
                 {!d ? null : !p ? (
                   <p className="loading">Packing ideas…</p>
                 ) : (
@@ -184,46 +162,38 @@ export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
                     })}
                   </div>
                 )}
+                </div>
+                {/* Each card has its own status, so it swipes with the boxes. Only today can be packed. */}
+                <div className="packed-area">
+                  {d && p && (p.packed ? (
+                    <div className="packed-status">
+                      <span className="packed-label" role={current ? 'status' : undefined}>
+                        <span aria-hidden="true">✓</span> Packed
+                      </span>
+                      {current && unpackDay === d && (
+                        <button
+                          type="button"
+                          className="link-button unpack-button"
+                          style={{ '--unpack-ms': `${UNPACK_MS}ms` } as React.CSSProperties}
+                          onClick={unpack}
+                        >
+                          <span aria-hidden="true">↺</span> Unpack
+                        </button>
+                      )}
+                    </div>
+                  ) : d === home ? (
+                    <button type="button" className="sheet-action packed-button" onClick={packIt}>
+                      Packed!
+                    </button>
+                  ) : null)}
+                </div>
               </div>
             )
           })}
         </div>
       </div>
 
-      <div className="packed-area">
-        {plan &&
-          (past ? (
-            packed && (
-              <div className="packed-status">
-                <span className="packed-label">
-                  <span aria-hidden="true">✓</span> Packed
-                </span>
-              </div>
-            )
-          ) : packed ? (
-            <div className="packed-status">
-              <span className="packed-label" role="status">
-                <span aria-hidden="true">✓</span> Packed
-              </span>
-              {unpackDay === date && (
-                <button
-                  type="button"
-                  className="link-button unpack-button"
-                  style={{ '--unpack-ms': `${UNPACK_MS}ms` } as React.CSSProperties}
-                  onClick={unpack}
-                >
-                  <span aria-hidden="true">↺</span> Unpack
-                </button>
-              )}
-            </div>
-          ) : (
-            <button type="button" className="sheet-action packed-button" onClick={packIt}>
-              Packed!
-            </button>
-          ))}
-      </div>
       <Confetti burst={confetti} />
-
 
       {pressedFood && (
         <Sheet title={pressedFood.name} onClose={closeSheet}>
@@ -244,9 +214,4 @@ export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
       )}
     </main>
   )
-}
-
-/** "Yesterday", or "Earlier" for any day before that. */
-function pastLabel(date: string, today: string): string {
-  return date === addDays(today, -1) ? 'Yesterday' : 'Earlier'
 }
