@@ -57,7 +57,9 @@ export function useDayPager(opts: { key: string; canPrev: boolean; canNext: bool
     if (!d || d.id !== e.pointerId) return
     drag.current = null
     if (!d.on) return
+    // Swallow the click this drag may produce, but only that one: a drag doesn't always end in a click.
     swallowClick.current = true
+    window.setTimeout(() => (swallowClick.current = false), 0)
     const width = track.current?.parentElement?.clientWidth ?? 1
     const speed = Math.abs(d.dx) / Math.max(1, performance.now() - d.t)
     const dir: Dir = d.dx < 0 ? 1 : -1
@@ -80,7 +82,12 @@ export function useDayPager(opts: { key: string; canPrev: boolean; canNext: bool
         if (Math.abs(dx) < START_PX || Math.abs(dx) < Math.abs(e.clientY - d.y)) return
         d.on = true
         d.t = performance.now()
-        ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+        // Keep getting moves if the finger leaves the pager; harmless if capture isn't possible.
+        try {
+          ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+        } catch {
+          /* the pointer is already gone */
+        }
       }
       const { canPrev, canNext } = latest.current
       const blocked = (dx > 0 && !canPrev) || (dx < 0 && !canNext)
