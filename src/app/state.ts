@@ -22,6 +22,16 @@ export function plannableDays(today: string): [string, string] {
   return [first, nextSchoolDay(first)]
 }
 
+/**
+ * Days you can page through, oldest first: every earlier day that has a saved
+ * plan (view only), then the two plannable days.
+ */
+export function browsableDays(data: AppData | null, kidId: string, today: string): string[] {
+  const upcoming = plannableDays(today)
+  const past = new Set((data?.plans ?? []).filter((p) => p.kidId === kidId && p.date < upcoming[0]).map((p) => p.date))
+  return [...[...past].sort(), ...upcoming]
+}
+
 export function findPlan(data: AppData, kidId: string, date: string): DayPlan | undefined {
   return data.plans.find((p) => p.kidId === kidId && p.date === date)
 }

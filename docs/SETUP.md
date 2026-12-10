@@ -4,6 +4,7 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 ## Decisions
 
+- 2026-12-10: Today/Tomorrow tabs replaced by paging: swipe left/right on the boxes, or ‹ › arrows in the old tab row (label under the date: Today, Tomorrow, Yesterday or Earlier). Forward stops at the next school day; back steps through saved days only, down to the oldest kept (8 weeks). Earlier days are view only (lids on, tap to peek, never re-picked). A "Today" pill top right jumps back when you're off it. A swipe that starts on a compartment doesn't also swap its food. Why: Derek's idea; arrows keep it discoverable and the pill makes long trips back one tap.
 - 2026-12-10: "Packed!" button under the boxes closes both lids (steel lid embossed with the compartment pattern, plain green snack lid) with confetti falling from under the yellow header (clipped between the header and bottom nav; motion is time-based so 120 Hz phones match). Packed is saved per day and shared (`setPacked` op). A packed day is frozen: no tap-to-cycle, no long-press, and running out of a food or editing foods doesn't re-pick it; it still counts toward weekly limits. Tapping a lid opens it read-only to see what was packed. An "↺ Unpack" link shows under "✓ Packed" for 10 seconds, only on the phone that packed it, and fades out over the last 2; after that the day is final. Why: Derek wants a finished day to stay as packed, viewable but not editable; the short Unpack window covers mis-taps.
 - 2026-12-10: The server ignores a change type it doesn't know (returns the data unchanged), and a phone re-uploads its copy if the server's copy is empty. Why: an older server once wiped its dev store on an unknown change; this keeps mixed versions safe during a deploy.
 - 2026-12-10: Family sharing moved off the Foods tab to its own screen (`#family`), opened from a person icon at the top left of the Lunch and Foods headers. A red dot on the icon means not connected or can't sync. The screen explains that iPhone invite links open in Safari and how to paste one into the Home Screen app. Why: Derek asked; his wife's Home Screen app wasn't connected because the link had opened in Safari.
@@ -101,7 +102,8 @@ Newest first. One line each: what was chosen, and why.
 
 9. Visual lunchbox. Done (PR #11).
 10. Sync between phones (PRs #13–#15), family screen (PR #16). Done.
-11. Packed! with lids and confetti. In review.
+11. Packed! with lids and confetti. In review (PR #17).
+12. Swipe between days. In review.
 
 Later: v2 items above.
 
@@ -109,5 +111,5 @@ Later: v2 items above.
 
 1. Derek reviews and merges the Packed! PR.
 2. Derek's wife connects her Home Screen app: open the app, tap the person icon, paste the invite link. (Invite links open in Safari, which has separate storage from the Home Screen app.)
-3. Next idea from Derek: swipe between days instead of the Today/Tomorrow tabs.
+3. Derek reviews and merges the swipe PR (after #17).
 4. Later v2: Reminders, multiple kids.
