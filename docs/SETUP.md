@@ -115,13 +115,13 @@ Newest first. One line each: what was chosen, and why.
 13. Card swiping, no-scroll Lunch, header boxes. Done (PR #19).
 14. Status swipes with each card, no day labels or arrows, bigger Packed!. Done (PR #20).
 15. Polish: header spacing, food count footer, big Save. Done (PR #21).
-16. New app icon. In review (PR #22).
+16. New app icon. Done (PR #22).
 17. Full-width boxes on short screens. In review.
 
 Later: v2 items above.
 
 ## Next steps
 
-1. Derek reviews and merges the new icon PR, then re-adds the Home Screen app to see the new icon (iOS caches it).
+1. Derek reviews and merges the full-width boxes PR. To see the new icon (PR #22), delete the Home Screen app and add it again from Safari, then join with the invite link (iOS caches icons).
 2. Derek's wife connects her Home Screen app: open the app, tap the person icon, paste the invite link. (Invite links open in Safari, which has separate storage from the Home Screen app.)
 3. Later v2: Reminders, multiple kids.
