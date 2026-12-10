@@ -54,6 +54,7 @@ function stillValid(data: AppData, ctx: PlanContext, plan: DayPlan): Picks {
  */
 export function ensurePlan(data: AppData, ctx: PlanContext, date: string): AppData {
   const existing = findPlan(data, ctx.kidId, date)
+  if (existing?.packed) return data // packed days are final
   if (existing) {
     const keep = stillValid(data, ctx, existing)
     if (layoutSections(ctx.layout).every((s) => keep[s.id] !== undefined)) return data
@@ -67,7 +68,7 @@ export function ensurePlan(data: AppData, ctx: PlanContext, date: string): AppDa
 /** Moves one section to its next valid food, wrapping back to the original. */
 export function cycleFood(data: AppData, ctx: PlanContext, date: string, sectionId: string): AppData {
   const plan = findPlan(data, ctx.kidId, date)
-  if (!plan) return data
+  if (!plan || plan.packed) return data
   const next = nextFood({ layout: ctx.layout, foods: data.foods, history: data.plans, kidId: ctx.kidId, date, picks: plan.picks }, sectionId)
   if (!next || next === plan.picks[sectionId]) return data
   return { ...data, plans: upsert(data.plans, { ...plan, picks: { ...plan.picks, [sectionId]: next } }) }
@@ -82,6 +83,16 @@ export function setInStock(data: AppData, ctx: PlanContext, foodId: string, inSt
   if (!food || food.inStock === inStock) return data
   const next = { ...data, foods: data.foods.map((f) => (f.id === foodId ? { ...f, inStock } : f)) }
   return date && !inStock ? ensurePlan(next, ctx, date) : next
+}
+
+/** Marks a day packed (final, can't be changed) or back to not packed. */
+export function setPacked(data: AppData, ctx: PlanContext, date: string, packed: boolean): AppData {
+  const plan = findPlan(data, ctx.kidId, date)
+  if (!plan || Boolean(plan.packed) === packed) return data
+  const next = { ...plan }
+  if (packed) next.packed = true
+  else delete next.packed
+  return { ...data, plans: upsert(data.plans, next) }
 }
 
 /** Foods marked out, A to Z. */

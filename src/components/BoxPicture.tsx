@@ -9,37 +9,72 @@ interface Props {
   optionCounts: Record<string, number>
   onCycle: (sectionId: string) => void
   onLongPress: (sectionId: string) => void
+  /** The day is packed: the lid is on and nothing can change. */
+  packed?: boolean
+  /** Lid lifted to look inside a packed box (read only). */
+  open?: boolean
+  /** Play the lid-closing animation (right after tapping Packed!). */
+  closing?: boolean
+  onToggleLid?: () => void
 }
 
-/** A box drawn like the real one, with a compartment per section. */
-export function BoxPicture({ box, picks, foodsById, optionCounts, onCycle, onLongPress }: Props) {
+/** A box drawn like the real one, with a compartment per section, and a lid once packed. */
+export function BoxPicture({
+  box,
+  picks,
+  foodsById,
+  optionCounts,
+  onCycle,
+  onLongPress,
+  packed = false,
+  open = false,
+  closing = false,
+  onToggleLid,
+}: Props) {
   const { look, columns, rows, areas, aspect } = box.visual
+  const grid = {
+    gridTemplateColumns: columns,
+    gridTemplateRows: rows,
+    gridTemplateAreas: areas.map((r) => `"${r}"`).join(' '),
+  }
+  const lidClass = ['lid', `lid--${look}`, open && 'lid--open', closing && 'lid--closing'].filter(Boolean).join(' ')
   return (
     <section className="box-picture" aria-labelledby={`box-${box.id}`}>
       <h2 className="visually-hidden" id={`box-${box.id}`}>
         {box.name}
       </h2>
       <div className={`tray tray--${look}`}>
-        <div
-          className="tray-grid"
-          style={{
-            gridTemplateColumns: columns,
-            gridTemplateRows: rows,
-            gridTemplateAreas: areas.map((r) => `"${r}"`).join(' '),
-            aspectRatio: String(aspect),
-          }}
-        >
+        <div className="tray-grid" style={{ ...grid, aspectRatio: String(aspect) }} inert={packed && !open}>
           {box.sections.map((section) => (
             <Compartment
               key={section.id}
               section={section}
               food={picks[section.id] ? foodsById.get(picks[section.id]!) : undefined}
-              canCycle={(optionCounts[section.id] ?? 0) > 1}
-              onCycle={() => onCycle(section.id)}
-              onLongPress={() => onLongPress(section.id)}
+              canCycle={!packed && (optionCounts[section.id] ?? 0) > 1}
+              readOnly={packed}
+              onCycle={() => (packed ? onToggleLid?.() : onCycle(section.id))}
+              onLongPress={() => !packed && onLongPress(section.id)}
             />
           ))}
         </div>
+        {packed && (
+          <button
+            type="button"
+            className={lidClass}
+            onClick={onToggleLid}
+            aria-label={`${box.name}, packed. Tap to look inside.`}
+            aria-hidden={open}
+            tabIndex={open ? -1 : 0}
+          >
+            {look === 'steel' && (
+              <span className="lid-grid" style={grid}>
+                {box.sections.map((section) => (
+                  <span key={section.id} className="lid-panel" style={{ gridArea: section.id }} />
+                ))}
+              </span>
+            )}
+          </button>
+        )}
       </div>
     </section>
   )

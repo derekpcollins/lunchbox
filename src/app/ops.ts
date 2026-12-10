@@ -1,6 +1,6 @@
 import { seededRng } from '../domain/rules.js'
 import type { Food } from '../domain/types.js'
-import { cycleFood, deleteFood, ensurePlan, migrateSeed, prunePlans, saveFood, setInStock, type AppData, type PlanContext } from './state.js'
+import { cycleFood, deleteFood, ensurePlan, migrateSeed, prunePlans, saveFood, setInStock, setPacked, type AppData, type PlanContext } from './state.js'
 
 /**
  * One change to the shared data. The phone applies it right away for an
@@ -14,6 +14,7 @@ export type Op =
   | { type: 'setInStock'; foodId: string; inStock: boolean; date?: string }
   | { type: 'saveFood'; food: Food; recheck: string[] }
   | { type: 'deleteFood'; foodId: string; recheck: string[] }
+  | { type: 'setPacked'; date: string; packed: boolean }
 
 export interface Change {
   op: Op
@@ -33,6 +34,11 @@ export function applyChange(data: AppData, ctx: Omit<PlanContext, 'rng'>, { op, 
       return saveFood(data, c, op.food, op.recheck)
     case 'deleteFood':
       return deleteFood(data, c, op.foodId, op.recheck)
+    case 'setPacked':
+      return setPacked(data, c, op.date, op.packed)
+    default:
+      // A change this version doesn't know (e.g. from a newer app): leave the data alone.
+      return data
   }
 }
 

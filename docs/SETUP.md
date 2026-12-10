@@ -4,6 +4,8 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 ## Decisions
 
+- 2026-12-10: "Packed!" button under the boxes closes both lids (steel lid embossed with the compartment pattern, plain green snack lid) with confetti falling from under the yellow header (clipped between the header and bottom nav; motion is time-based so 120 Hz phones match). Packed is saved per day and shared (`setPacked` op). A packed day is frozen: no tap-to-cycle, no long-press, and running out of a food or editing foods doesn't re-pick it; it still counts toward weekly limits. Tapping a lid opens it read-only to see what was packed. An "↺ Unpack" link shows under "✓ Packed" for 10 seconds, only on the phone that packed it, and fades out over the last 2; after that the day is final. Why: Derek wants a finished day to stay as packed, viewable but not editable; the short Unpack window covers mis-taps.
+- 2026-12-10: The server ignores a change type it doesn't know (returns the data unchanged), and a phone re-uploads its copy if the server's copy is empty. Why: an older server once wiped its dev store on an unknown change; this keeps mixed versions safe during a deploy.
 - 2026-12-10: Family sharing moved off the Foods tab to its own screen (`#family`), opened from a person icon at the top left of the Lunch and Foods headers. A red dot on the icon means not connected or can't sync. The screen explains that iPhone invite links open in Safari and how to paste one into the Home Screen app. Why: Derek asked; his wife's Home Screen app wasn't connected because the link had opened in Safari.
 
 - 2026-12-10: Joining is a one-tap invite link (`/#join=<code>`) sent from a connected phone, or the link or code pasted into the "Share with family" card on the Foods tab. The code sits after `#`, so it never reaches a server log, and it's removed from the address bar after joining. The first phone to connect uploads its data as the starting copy; later phones get the shared copy. Why: Derek said yes; nobody types a code.
@@ -98,12 +100,14 @@ Newest first. One line each: what was chosen, and why.
 8. App icon and palette from Derek's artwork. Done (PR #7); icon padding (PR #8).
 
 9. Visual lunchbox. Done (PR #11).
+10. Sync between phones (PRs #13–#15), family screen (PR #16). Done.
+11. Packed! with lids and confetti. In review.
 
 Later: v2 items above.
 
 ## Next steps
 
-1. Derek merges PR B (sync in the app).
-2. Derek connects first, from the Home Screen app that has his real data (the old login-protected address): Foods tab, type the household code, Connect. His data becomes the shared copy.
-3. Derek reinstalls from the public URL (https://lunchbox-murex.vercel.app), joins with his own invite link, then sends the invite link to his wife.
-4. Then plan the rest of v2 (Reminders, multiple kids).
+1. Derek reviews and merges the Packed! PR.
+2. Derek's wife connects her Home Screen app: open the app, tap the person icon, paste the invite link. (Invite links open in Safari, which has separate storage from the Home Screen app.)
+3. Next idea from Derek: swipe between days instead of the Today/Tomorrow tabs.
+4. Later v2: Reminders, multiple kids.

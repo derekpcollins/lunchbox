@@ -56,6 +56,14 @@ export function useLunchbox() {
         pending.current--
         if (codeRef.current !== c) return // disconnected meanwhile
         if (out.ok) {
+          // The server has no copy (e.g. storage was reset): this phone's copy, which
+          // already includes these changes, becomes the shared one.
+          if (!out.result.data && !init && dataRef.current) {
+            pending.current++
+            const seed = await callSync(c, { today, init: dataRef.current })
+            pending.current--
+            if (seed.ok && seed.result.data) out.result.data = seed.result.data
+          }
           if (out.result.data) serverRef.current = out.result.data
           // Wait for the last queued request before showing the server's copy,
           // so quick taps don't flicker back and forth.
@@ -177,6 +185,8 @@ export function useLunchbox() {
   )
 
   const [day1, day2] = days
+  const pack = useCallback((date: string) => change({ type: 'setPacked', date, packed: true }), [change])
+  const unpack = useCallback((date: string) => change({ type: 'setPacked', date, packed: false }), [change])
   const ensure = useCallback((date: string) => change({ type: 'ensure', date }), [change])
   const cycle = useCallback((date: string, sectionId: string) => change({ type: 'cycle', date, sectionId }), [change])
   const markOut = useCallback(
@@ -206,6 +216,8 @@ export function useLunchbox() {
     restock,
     upsertFood,
     removeFood,
+    pack,
+    unpack,
     sync: {
       state: sync,
       connected: code !== null,

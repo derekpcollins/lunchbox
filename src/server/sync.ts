@@ -38,7 +38,7 @@ export async function sync(store: Store, req: SyncRequest): Promise<SyncResponse
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
-const OPS = new Set(['ensure', 'cycle', 'setInStock', 'saveFood', 'deleteFood'])
+const OPS = new Set(['ensure', 'cycle', 'setInStock', 'saveFood', 'deleteFood', 'setPacked'])
 
 /** Checks the shape of a request body; returns null when it's not usable. */
 export function parseRequest(body: unknown): SyncRequest | null {

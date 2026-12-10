@@ -120,3 +120,13 @@ describe('invite links', async () => {
     expect(codeFromInvite('   ')).toBeNull()
   })
 })
+
+describe('unknown changes', () => {
+  it('leave the shared copy untouched instead of wiping it', async () => {
+    const store = memoryStore()
+    await sync(store, { today, init: freshData() })
+    const res = await sync(store, { today, changes: [{ op: { type: 'fromTheFuture' } as unknown as Change['op'], seed: 1 }] })
+    expect(res.data?.foods.length).toBe(freshData().foods.length)
+    expect(res.version).toBe(1)
+  })
+})

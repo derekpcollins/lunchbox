@@ -72,4 +72,6 @@ export interface DayPlan {
   date: string
   kidId: string
   picks: Picks
+  /** Marked "Packed!": the picks are final and nothing re-picks them. */
+  packed?: boolean
 }
