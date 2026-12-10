@@ -182,7 +182,7 @@ export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
                       )}
                     </div>
                   ) : d === home ? (
-                    <button type="button" className="sheet-action packed-button" onClick={packIt}>
+                    <button type="button" className="sheet-action big-action" onClick={packIt}>
                       Packed!
                     </button>
                   ) : null)}

@@ -4,7 +4,8 @@
   z-index: 1;
   background: var(--color-surface-header);
   box-shadow: 0 1px 0 var(--color-surface-header-track);
-  margin: calc(-1 * var(--space-lg)) calc(-1 * var(--space-md)) var(--space-sm);
+  /* The same gap under the header on every screen. */
+  margin: calc(-1 * var(--space-lg)) calc(-1 * var(--space-md)) var(--space-lg);
   padding: calc(var(--space-sm) + env(safe-area-inset-top)) var(--space-md) var(--space-sm);
 }
 
@@ -266,10 +267,6 @@ html.no-scroll body {
   margin-bottom: var(--space-md);
 }
 
-.box-picture:first-child {
-  margin-top: var(--space-md);
-}
-
 /* Read by screen readers, not shown. */
 .visually-hidden {
   position: absolute;
@@ -484,7 +481,8 @@ html.no-scroll body {
 }
 
 /* Packed! button, packed status and lids. */
-.packed-button {
+/* Big full-width button at the bottom of a screen: Packed!, Save. */
+.big-action {
   width: 100%;
   min-height: 56px;
   padding: var(--space-sm) var(--space-md);
@@ -662,6 +660,11 @@ html.no-scroll body {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   margin: 0 0 var(--space-md);
+}
+
+.screen-note--footer {
+  text-align: center;
+  margin-top: var(--space-md);
 }
 
 /* Food list */

@@ -43,18 +43,8 @@ export function FoodEditor({ food, isNew, layout, allFoods, onSave, onDelete, on
           Cancel
         </button>
         <h1 className="app-date">{isNew ? 'New food' : 'Edit food'}</h1>
-        <button type="button" className="header-action" onClick={save}>
-          Save
-        </button>
       </header>
 
-      {tried && errors.length > 0 && (
-        <div className="form-errors" role="alert">
-          {errors.map((e) => (
-            <p key={e}>{e}</p>
-          ))}
-        </div>
-      )}
 
       <div className="box form">
         <label className="field">
@@ -133,6 +123,17 @@ export function FoodEditor({ food, isNew, layout, allFoods, onSave, onDelete, on
           <input type="checkbox" role="switch" checked={draft.inStock} onChange={(e) => set({ inStock: e.target.checked })} />
         </label>
       </div>
+
+      {tried && errors.length > 0 && (
+        <div className="form-errors" role="alert">
+          {errors.map((e) => (
+            <p key={e}>{e}</p>
+          ))}
+        </div>
+      )}
+      <button type="button" className="sheet-action big-action" onClick={save}>
+        Save
+      </button>
 
       {!isNew &&
         (confirmDelete ? (
