@@ -100,11 +100,43 @@ html.no-scroll body {
   container-type: size;
 }
 
-/* Boxes stay full width. If both don't fit above the status at their natural
-   shape, each gets shorter (never narrower), keeping its share of the height.
-   56px covers the trays' padding and the gaps between boxes. */
+/* Boxes stay full width. If both don't fit above the status at their real
+   shape, they get shorter (never narrower), each in proportion to its size,
+   but never below what its compartments need (44px rows), so the frame
+   around them stays even. Each level gets that minimum explicitly, because a
+   fixed-shape box otherwise won't shrink below its shape. */
+.day-pane .boxes {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.day-pane .box-picture {
+  /* Compartment rows plus the gaps between them. */
+  --grid-min: calc(var(--grid-rows, 1) * var(--size-tap-min) + (var(--grid-rows, 1) - 1) * var(--space-sm));
+  /* Plus the frame: the tray's padding top and bottom. */
+  --tray-min: calc(var(--grid-min) + 2 * var(--space-sm));
+  flex: 0 1 auto;
+  min-height: var(--tray-min);
+  display: flex;
+  flex-direction: column;
+}
+
+.day-pane .box-picture--snack {
+  /* The snack box's inner blue tray has its own padding. */
+  --grid-min: calc(var(--size-tap-min) + 2 * var(--space-sm));
+}
+
+.day-pane .tray {
+  flex: 1 1 auto;
+  min-height: var(--tray-min);
+  display: flex;
+  flex-direction: column;
+}
+
 .day-pane .tray-grid {
-  max-height: calc((100cqh - 56px) * var(--share, 1));
+  flex: 1 1 auto;
+  min-height: var(--grid-min);
 }
 
 /* Keeps the same height whether it shows Packed! or Packed + Unpack. */
@@ -975,8 +1007,9 @@ html.no-scroll body {
     align-items: start;
   }
 
-  /* Side by side, each box can use the full height. */
-  .day-pane .tray-grid {
-    max-height: calc(100cqh - 40px);
+  /* Side by side: back to normal block layout. */
+  .day-pane .boxes {
+    height: auto;
+    display: grid;
   }
 }

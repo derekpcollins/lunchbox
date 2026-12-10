@@ -49,12 +49,6 @@ export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
   })
   /** Previous, current and next day; the neighbours peek in while you drag. */
   const panes = [days[index - 1], date, days[index + 1]]
-  // When the boxes must get shorter to fit, each keeps its share of the height (by its shape).
-  const heightShares = useMemo(() => {
-    const tall = lb.layout.boxes.map((b) => (b.visual ? 1 / b.visual.aspect : 0))
-    const sum = tall.reduce((a, b) => a + b, 0) || 1
-    return Object.fromEntries(lb.layout.boxes.map((b, i) => [b.id, tall[i] / sum]))
-  }, [lb.layout])
   const foodsById = useMemo(() => new Map((lb.data?.foods ?? []).map((f) => [f.id, f])), [lb.data?.foods])
 
   const optionCounts = useMemo(() => {
@@ -161,7 +155,6 @@ export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
                           open={current && isOpen(box.id)}
                           closing={current && closingDay === d}
                           onToggleLid={() => toggleLid(box.id)}
-                          heightShare={heightShares[box.id]}
                         />
                       ) : (
                         <BoxCard key={box.id} box={box} {...props} />
