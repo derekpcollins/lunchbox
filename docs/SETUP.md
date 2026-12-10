@@ -108,12 +108,13 @@ Newest first. One line each: what was chosen, and why.
 10. Sync between phones (PRs #13–#15), family screen (PR #16). Done.
 11. Packed! with lids and confetti. Done (PR #17).
 12. Swipe between days. Done (PR #18).
-13. Card swiping, no-scroll Lunch, header boxes. In review.
+13. Card swiping, no-scroll Lunch, header boxes. Done (PR #19).
+14. Status swipes with each card, no day labels or arrows, bigger Packed!. In review (PR #20).
 
 Later: v2 items above.
 
 ## Next steps
 
-1. Derek reviews and merges the card-swiping PR.
+1. Derek reviews and merges PR #20.
 2. Derek's wife connects her Home Screen app: open the app, tap the person icon, paste the invite link. (Invite links open in Safari, which has separate storage from the Home Screen app.)
 3. Later v2: Reminders, multiple kids.
