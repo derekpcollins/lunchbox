@@ -136,6 +136,18 @@ export function useLunchbox() {
     }
   }, [today, show, connect, refresh])
 
+  // An invite link opened while the app is already open only changes the hash.
+  useEffect(() => {
+    const onHash = () => {
+      if (!window.location.hash.startsWith('#join=')) return
+      const invited = codeFromInvite(window.location.hash)
+      history.replaceState(null, '', window.location.pathname)
+      if (invited) void connect(invited).then((err) => err && setNotice(err))
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [connect])
+
   // Pick up the other phone's changes when the app comes back to the front, and every minute.
   useEffect(() => {
     if (!code) return
