@@ -4,6 +4,9 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 ## Decisions
 
+- 2026-12-10: Joining is a one-tap invite link (`/#join=<code>`) sent from a connected phone, or the link or code pasted into the "Share with family" card on the Foods tab. The code sits after `#`, so it never reaches a server log, and it's removed from the address bar after joining. The first phone to connect uploads its data as the starting copy; later phones get the shared copy. Why: Derek said yes; nobody types a code.
+- 2026-12-10: A failed change (offline or server error) is undone on the phone with a short message; opening a day offline still shows a local suggestion. Phones fetch the other phone's changes when the app comes to the front, when the connection returns, and every minute while open. Why: "changes need a connection, viewing works offline".
+
 - 2026-12-09: Sync between Derek's and his wife's phones (pulled forward from v2). The server holds one shared copy; the phone applies each change instantly and sends it to `/api/sync`, which runs the same pure functions (`src/app/ops.ts`) with the same random seed, so both get the same picks. Saves use a version check and retry, so two phones saving at once never lose a change. Why: simplest design that lets new foods, stock and lunch picks show up on both phones.
 - 2026-12-09: Changes need a connection; viewing works offline (last copy kept on the phone). Why: Derek agreed to drop offline editing; it removes merging, conflict rules and remembered deletions.
 - 2026-12-09: Storage is Upstash Redis (free tier) added through the Vercel Marketplace, used over its REST API with no client library. Keys: `lunchbox:<env>:data` and `lunchbox:<env>:version`, where `<env>` is `VERCEL_ENV` (production or preview); both environments share the one database, so this keeps test data out of the real copy. Why: Derek said yes; one small shared record fits a key-value store.
@@ -98,6 +101,7 @@ Later: v2 items above.
 
 ## Next steps
 
-1. Sync: server merged (PR #13); Upstash connected and `SYNC_CODE` set (Production and Preview) on 2026-12-10. Next: PR B (app uses it: household code field, offline viewing).
-2. Derek reinstalls the Home Screen app from the public URL (https://lunchbox-murex.vercel.app) and tests offline viewing.
-3. Then plan the rest of v2 (Reminders, multiple kids).
+1. Derek merges PR B (sync in the app).
+2. Derek connects first, from the Home Screen app that has his real data (the old login-protected address): Foods tab, type the household code, Connect. His data becomes the shared copy.
+3. Derek reinstalls from the public URL (https://lunchbox-murex.vercel.app), joins with his own invite link, then sends the invite link to his wife.
+4. Then plan the rest of v2 (Reminders, multiple kids).

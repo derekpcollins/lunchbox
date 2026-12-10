@@ -106,3 +106,17 @@ describe('codeMatches', () => {
     expect(codeMatches('anything', undefined)).toBe(false)
   })
 })
+
+describe('invite links', async () => {
+  const { codeFromInvite, inviteLink } = await import('../app/syncClient')
+  it('round-trips a code through an invite link', () => {
+    const link = inviteLink('https://lunchbox-murex.vercel.app', 'maple kite turtle')
+    expect(link).toBe('https://lunchbox-murex.vercel.app/#join=maple%20kite%20turtle')
+    expect(codeFromInvite(link)).toBe('maple kite turtle')
+  })
+  it('accepts a typed code, and rejects a link without one', () => {
+    expect(codeFromInvite('  maple kite turtle ')).toBe('maple kite turtle')
+    expect(codeFromInvite('https://lunchbox-murex.vercel.app/')).toBeNull()
+    expect(codeFromInvite('   ')).toBeNull()
+  })
+})

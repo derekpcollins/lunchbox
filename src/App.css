@@ -649,6 +649,63 @@
   border-color: var(--color-text-danger);
 }
 
+/* Share with family card on the Foods tab. */
+.sync-card {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.sync-title {
+  font-size: var(--font-size-md);
+  margin: 0;
+}
+
+.sync-text {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.sync-error {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-danger);
+  margin: 0;
+}
+
+.sync-actions {
+  display: grid;
+  gap: var(--space-xs);
+  justify-items: center;
+}
+
+.sync-actions .sheet-action {
+  width: 100%;
+}
+
+.sheet-action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Brief message above the bottom nav. */
+.notice {
+  position: fixed;
+  left: var(--space-md);
+  right: var(--space-md);
+  bottom: calc(var(--size-nav-height) + env(safe-area-inset-bottom) + var(--space-sm));
+  z-index: 5;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-text-default);
+  color: var(--color-surface-raised);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
 .loading {
   color: var(--color-text-muted);
 }

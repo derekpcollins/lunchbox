@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import { useLunchbox } from './app/useLunchbox'
 import { BottomNav, type Tab } from './components/BottomNav'
+import { Notice } from './components/Notice'
 import { FoodsScreen } from './screens/FoodsScreen'
 import { LunchScreen } from './screens/LunchScreen'
 
 function tabFromHash(): Tab {
+  // An invite link (#join=…) opens on the Lunch tab.
   return window.location.hash === '#foods' ? 'foods' : 'lunch'
 }
 
@@ -28,6 +30,7 @@ function App() {
   return (
     <>
       {tab === 'lunch' ? <LunchScreen lb={lb} /> : <FoodsScreen lb={lb} />}
+      <Notice message={lb.notice} onDone={lb.clearNotice} />
       <BottomNav tab={tab} onChange={go} />
     </>
   )
