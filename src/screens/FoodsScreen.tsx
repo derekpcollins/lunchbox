@@ -4,6 +4,8 @@ import { AccountButton } from '../components/AccountButton'
 import { DEFAULT_WEEKLY_LIMIT, layoutSections } from '../domain/rules'
 import type { Food } from '../domain/types'
 import { FoodEditor } from './FoodEditor'
+import { outOfStock } from '../app/state'
+import { RestockList } from '../components/RestockList'
 
 export function FoodsScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => void }) {
   const [editing, setEditing] = useState<Food | null>(null)
@@ -63,6 +65,7 @@ export function FoodsScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
       <p className="screen-note">
         {foods.length} foods across {layoutSections(lb.layout).length} sections. Tap one to edit it.
       </p>
+      <RestockList foods={outOfStock(lb.data)} onRestock={lb.restock} />
       <ul className="box food-list">
         {foods.map((food) => (
           <li key={food.id}>
