@@ -4,6 +4,8 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 ## Decisions
 
+- 2026-12-10: The Family sharing button uses a two-person icon instead of one person. Switch to a gear and a "Settings" screen (with Family sharing as one section) once v2 adds real settings like Reminders. Why: the screen only holds sharing; one person read as "my account".
+- 2026-12-10: Every screen has the same 24px gap under the header. Foods shows "N foods across N sections" centered under the list (no "Tap one to edit" hint). The food form saves with a big Save button at the bottom (same style as Packed!, shared `big-action` class) instead of Save in the header, for both new and edited foods; form errors show just above it. Why: Derek's polish pass; errors at the top would be off-screen from a bottom button.
 - 2026-12-10: Each day card carries its own status at the bottom, so it swipes with the boxes: today shows Packed! (or ✓ Packed, with Unpack for 10s); any packed day shows ✓ Packed; future days show nothing (only today can be packed). The day labels (Today/Tomorrow/Yesterday) and ‹ › arrows are gone; the Today box stays as the way back. Packed! is bigger again (56px, large text). Why: Derek and his wife are the only users and know it swipes; frees space.
 - 2026-12-10: Days are cards: the boxes follow your finger and the neighbouring day slides in from the edge; let go past a quarter of the width (or flick) to move, otherwise it springs back; at the first/last day it stretches and springs back. Arrows slide the same way. The next upcoming day is planned on load so it's ready to peek at. Why: Derek asked for card-style swiping.
 - 2026-12-10: The Lunch screen fits the window and doesn't scroll: the boxes shrink to the space between the header and the Packed! button. The "Out of stock" list moved to the top of the Foods tab. Why: Derek wants no scrolling on Lunch; Foods already marks those foods "Out".
@@ -109,12 +111,13 @@ Newest first. One line each: what was chosen, and why.
 11. Packed! with lids and confetti. Done (PR #17).
 12. Swipe between days. Done (PR #18).
 13. Card swiping, no-scroll Lunch, header boxes. Done (PR #19).
-14. Status swipes with each card, no day labels or arrows, bigger Packed!. In review (PR #20).
+14. Status swipes with each card, no day labels or arrows, bigger Packed!. Done (PR #20).
+15. Polish: header spacing, food count footer, big Save. In review.
 
 Later: v2 items above.
 
 ## Next steps
 
-1. Derek reviews and merges PR #20.
+1. Derek reviews and merges the polish PR.
 2. Derek's wife connects her Home Screen app: open the app, tap the person icon, paste the invite link. (Invite links open in Safari, which has separate storage from the Home Screen app.)
 3. Later v2: Reminders, multiple kids.

@@ -62,9 +62,6 @@ export function FoodsScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
           </svg>
         </button>
       </header>
-      <p className="screen-note">
-        {foods.length} foods across {layoutSections(lb.layout).length} sections. Tap one to edit it.
-      </p>
       <RestockList foods={outOfStock(lb.data)} onRestock={lb.restock} />
       <ul className="box food-list">
         {foods.map((food) => (
@@ -97,6 +94,9 @@ export function FoodsScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
           </li>
         ))}
       </ul>
+      <p className="screen-note screen-note--footer">
+        {foods.length} foods across {layoutSections(lb.layout).length} sections
+      </p>
     </main>
   )
 }
