@@ -36,9 +36,6 @@
   display: grid;
   grid-template-columns: var(--size-tap-min) 1fr var(--size-tap-min);
   align-items: center;
-  padding: var(--space-xs);
-  background: var(--color-surface-header-track);
-  border-radius: var(--radius-pill);
 }
 
 .day-label {
@@ -47,21 +44,22 @@
   font-weight: 600;
 }
 
+/* Swiping is the main way to move, so the arrows stay quiet. */
 .day-arrow {
   font: inherit;
-  font-size: var(--font-size-lg);
+  font-size: 28px;
   line-height: 1;
-  height: 36px;
+  height: var(--size-tap-min);
   border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-raised);
+  border-radius: var(--radius-md);
+  background: none;
   color: var(--color-text-default);
+  opacity: 0.45;
   cursor: pointer;
 }
 
 .day-arrow:disabled {
-  background: transparent;
-  opacity: 0.35;
+  opacity: 0.15;
   cursor: default;
 }
 
