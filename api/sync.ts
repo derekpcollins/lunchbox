@@ -6,7 +6,8 @@ import { parseRequest, sync, SyncConflict } from '../src/server/sync.js'
 function store(): Store | null {
   const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
   const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN
-  if (url && token) return upstashStore(url, token)
+  // Production and preview share one database, so each keeps its own copy.
+  if (url && token) return upstashStore(url, token, process.env.VERCEL_ENV ?? 'local')
   return process.env.VERCEL ? null : memoryStore()
 }
 

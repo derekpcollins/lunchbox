@@ -28,8 +28,6 @@ export function memoryStore(initial: Stored = { data: null, version: 0 }): Store
   }
 }
 
-const DOC_KEY = 'lunchbox:data'
-const VERSION_KEY = 'lunchbox:version'
 
 // Sets both keys only if the version hasn't moved, in one atomic step.
 const PUT_SCRIPT = `
@@ -40,8 +38,13 @@ if (redis.call('GET', KEYS[2]) or '0') == ARGV[1] then
 end
 return 0`
 
-/** Upstash Redis over its REST API (no client library needed). */
-export function upstashStore(url: string, token: string): Store {
+/**
+ * Upstash Redis over its REST API (no client library needed). `space` keeps
+ * production and preview apart, since they share one database.
+ */
+export function upstashStore(url: string, token: string, space: string): Store {
+  const DOC_KEY = `lunchbox:${space}:data`
+  const VERSION_KEY = `lunchbox:${space}:version`
   async function command(args: (string | number)[]): Promise<unknown> {
     const res = await fetch(url, {
       method: 'POST',
