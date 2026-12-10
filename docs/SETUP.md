@@ -6,7 +6,7 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 
 - 2026-12-09: Sync between Derek's and his wife's phones (pulled forward from v2). The server holds one shared copy; the phone applies each change instantly and sends it to `/api/sync`, which runs the same pure functions (`src/app/ops.ts`) with the same random seed, so both get the same picks. Saves use a version check and retry, so two phones saving at once never lose a change. Why: simplest design that lets new foods, stock and lunch picks show up on both phones.
 - 2026-12-09: Changes need a connection; viewing works offline (last copy kept on the phone). Why: Derek agreed to drop offline editing; it removes merging, conflict rules and remembered deletions.
-- 2026-12-09: Storage is Upstash Redis (free tier) added through the Vercel Marketplace, used over its REST API with no client library. Keys: `lunchbox:data`, `lunchbox:version`. Why: Derek said yes; one small shared record fits a key-value store.
+- 2026-12-09: Storage is Upstash Redis (free tier) added through the Vercel Marketplace, used over its REST API with no client library. Keys: `lunchbox:<env>:data` and `lunchbox:<env>:version`, where `<env>` is `VERCEL_ENV` (production or preview); both environments share the one database, so this keeps test data out of the real copy. Why: Derek said yes; one small shared record fits a key-value store.
 - 2026-12-09: Access is a household code: Vercel env var `SYNC_CODE` (secret), sent by the app as the `x-household-code` header; case and surrounding spaces ignored. Why: the app is public, so the server needs a lock; two people, no accounts needed.
 
 - 2026-12-09: Production is public at https://lunchbox-murex.vercel.app so Derek's wife can open it without a Vercel account. Previews and per-deployment URLs (including lunchbox-derek-p-collins-projects.vercel.app) still need a Vercel login (Vercel "Standard Protection", `all_except_custom_domains`; no setting change was needed). Why: Derek asked; the app holds no secrets and all data stays on each device.
@@ -98,6 +98,6 @@ Later: v2 items above.
 
 ## Next steps
 
-1. Sync: PR A (server, `/api/sync`), then Derek adds Upstash and `SYNC_CODE` in Vercel, then PR B (app uses it: household code field, offline viewing).
+1. Sync: server merged (PR #13); Upstash connected and `SYNC_CODE` set (Production and Preview) on 2026-12-10. Next: PR B (app uses it: household code field, offline viewing).
 2. Derek reinstalls the Home Screen app from the public URL (https://lunchbox-murex.vercel.app) and tests offline viewing.
 3. Then plan the rest of v2 (Reminders, multiple kids).
