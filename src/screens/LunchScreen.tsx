@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { findPlan, outOfStock } from '../app/state'
 import type { Lunchbox } from '../app/useLunchbox'
 import { BoxCard } from '../components/BoxCard'
@@ -10,6 +10,9 @@ import { Sheet } from '../components/Sheet'
 import { dayLabel, longDate } from '../domain/dates'
 import { layoutSections, sectionOptions } from '../domain/rules'
 
+/** How long Unpack shows after tapping Packed!; after that the day is final. */
+const UNPACK_MS = 10_000
+
 export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => void }) {
   const [selected, setSelected] = useState(0)
   const [pressed, setPressed] = useState<string | null>(null)
@@ -18,6 +21,10 @@ export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
   /** The day that was just packed here, so its lids animate closed once. */
   const [closingDay, setClosingDay] = useState<string | null>(null)
   const [confetti, setConfetti] = useState(0)
+  /** The day just packed on this phone, while it can still be unpacked. */
+  const [unpackDay, setUnpackDay] = useState<string | null>(null)
+  const unpackTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(unpackTimer.current), [])
   const date = lb.days[selected]
   const plan = lb.data ? findPlan(lb.data, lb.kidId, date) : undefined
   const packed = Boolean(plan?.packed)
@@ -56,6 +63,16 @@ export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
     setOpenLids({ date, ids: new Set() })
     setClosingDay(date)
     setConfetti((n) => n + 1)
+    setUnpackDay(date)
+    window.clearTimeout(unpackTimer.current)
+    unpackTimer.current = window.setTimeout(() => setUnpackDay(null), UNPACK_MS)
+  }
+
+  const unpack = () => {
+    window.clearTimeout(unpackTimer.current)
+    setUnpackDay(null)
+    setClosingDay(null)
+    lb.unpack(date)
   }
 
   return (
@@ -103,13 +120,20 @@ export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => vo
 
       {plan &&
         (packed ? (
-          <div className="packed-status" role="status">
-            <span className="packed-label">
+          <div className="packed-status">
+            <span className="packed-label" role="status">
               <span aria-hidden="true">✓</span> Packed
             </span>
-            <button type="button" className="link-button" onClick={() => lb.unpack(date)}>
-              Unpack
-            </button>
+            {unpackDay === date && (
+              <button
+                type="button"
+                className="link-button unpack-button"
+                style={{ '--unpack-ms': `${UNPACK_MS}ms` } as React.CSSProperties}
+                onClick={unpack}
+              >
+                <span aria-hidden="true">↺</span> Unpack
+              </button>
+            )}
           </div>
         ) : (
           <button type="button" className="sheet-action packed-button" onClick={packIt}>

@@ -418,10 +418,24 @@
 
 .packed-status {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-  gap: var(--space-md);
+  gap: var(--space-xs);
   margin: 0 0 var(--space-md);
+}
+
+/* Unpack shows for a short while after packing, then fades away for good. */
+.unpack-button {
+  animation: unpack-fade var(--unpack-ms, 10s) linear forwards;
+}
+
+@keyframes unpack-fade {
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 .packed-label {
