@@ -39,7 +39,11 @@ export function BoxPicture({
   }
   const lidClass = ['lid', `lid--${look}`, open && 'lid--open', closing && 'lid--closing'].filter(Boolean).join(' ')
   return (
-    <section className="box-picture" aria-labelledby={`box-${box.id}`}>
+    <section
+      className={`box-picture box-picture--${look}`}
+      aria-labelledby={`box-${box.id}`}
+      style={{ '--grid-rows': rows.split(' ').length } as React.CSSProperties}
+    >
       <h2 className="visually-hidden" id={`box-${box.id}`}>
         {box.name}
       </h2>
