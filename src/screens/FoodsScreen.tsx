@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { Lunchbox } from '../app/useLunchbox'
-import { SyncCard } from '../components/SyncCard'
+import { AccountButton } from '../components/AccountButton'
 import { DEFAULT_WEEKLY_LIMIT, layoutSections } from '../domain/rules'
 import type { Food } from '../domain/types'
 import { FoodEditor } from './FoodEditor'
 
-export function FoodsScreen({ lb }: { lb: Lunchbox }) {
+export function FoodsScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => void }) {
   const [editing, setEditing] = useState<Food | null>(null)
   const [isNew, setIsNew] = useState(false)
   if (!lb.data) return <main className="loading">Loading…</main>
@@ -52,6 +52,7 @@ export function FoodsScreen({ lb }: { lb: Lunchbox }) {
   return (
     <main>
       <header className="app-header screen-header">
+        <AccountButton state={lb.sync.state} onOpen={onFamily} />
         <h1 className="app-date">Foods</h1>
         <button type="button" className="icon-button" onClick={startNew} aria-label="Add food" title="Add food">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -59,7 +60,6 @@ export function FoodsScreen({ lb }: { lb: Lunchbox }) {
           </svg>
         </button>
       </header>
-      <SyncCard sync={lb.sync} />
       <p className="screen-note">
         {foods.length} foods across {layoutSections(lb.layout).length} sections. Tap one to edit it.
       </p>

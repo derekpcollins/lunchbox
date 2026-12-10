@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { findPlan, outOfStock } from '../app/state'
 import type { Lunchbox } from '../app/useLunchbox'
 import { BoxCard } from '../components/BoxCard'
+import { AccountButton } from '../components/AccountButton'
 import { BoxPicture } from '../components/BoxPicture'
 import { RestockList } from '../components/RestockList'
 import { Sheet } from '../components/Sheet'
 import { dayLabel, longDate } from '../domain/dates'
 import { layoutSections, sectionOptions } from '../domain/rules'
 
-export function LunchScreen({ lb }: { lb: Lunchbox }) {
+export function LunchScreen({ lb, onFamily }: { lb: Lunchbox; onFamily: () => void }) {
   const [selected, setSelected] = useState(0)
   const [pressed, setPressed] = useState<string | null>(null)
   const date = lb.days[selected]
@@ -34,6 +35,7 @@ export function LunchScreen({ lb }: { lb: Lunchbox }) {
   return (
     <main>
       <header className="app-header">
+        <AccountButton state={lb.sync.state} onOpen={onFamily} />
         <h1 className="app-date">{longDate(date)}</h1>
         <div className="day-tabs" role="tablist" aria-label="Day">
           {lb.days.map((d, i) => (

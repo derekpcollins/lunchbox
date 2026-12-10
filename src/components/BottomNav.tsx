@@ -1,7 +1,8 @@
 export type Tab = 'lunch' | 'foods'
 
 interface Props {
-  tab: Tab
+  /** null when a screen outside the tabs is open (Family sharing). */
+  tab: Tab | null
   onChange: (tab: Tab) => void
 }
 
