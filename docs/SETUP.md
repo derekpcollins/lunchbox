@@ -5,7 +5,7 @@ The project's decision log: how it's set up, why, and what's next. Read it befor
 ## Decisions
 
 - 2026-12-10: Boxes are always full width (like the Packed! button). When the screen is short (e.g. Safari with its toolbars), they get shorter instead of narrower, each in proportion to its size but never below what its compartments need (44px rows plus the frame), so the frame stays even; on tall screens they keep their real 1.4:1 and 1.6:1 shapes. Why: Derek saw narrow boxes in Safari on his iPhone.
-- 2026-12-10: New app icon from Derek's artwork: glossy red lunch box on yellow with a subtle vertical gradient (#FFD54A top to #F6A900 bottom, around the app's #FDBC02) and a soft shadow, in the style of the iOS Books icon. The source art is slightly see-through with a faint glow, so the box is flattened to how it looks on white and the glow dropped. Box at 70% of the icon width (maskable 58% for Android's round crop, favicon 80%). Built by `design/make-icons.swift` (macOS frameworks only, no dependency); source in `design/app-icon-source.webp`. Why: Derek's new icon.
+- 2026-12-10: New app icon from Derek's artwork: glossy red lunch box on yellow with a subtle vertical gradient (#FFD54A top to #F6A900 bottom, around the app's #FDBC02) and a soft shadow, in the style of the iOS Books icon. The source art is slightly see-through with a faint glow, so the box is flattened to how it looks on white and the glow dropped. Box at 74% of the icon width, matching the iOS 27 Books icon (its book spans 74%, 12.9% margin each side; Derek asked for a bit bigger than the first 70% and to match Books; maskable stays 58% for Android's round crop, favicon 86%). Built by `design/make-icons.swift` (macOS frameworks only, no dependency); source in `design/app-icon-source.webp`. Why: Derek's new icon.
 - 2026-12-10: The Family sharing button uses a two-person icon instead of one person. Switch to a gear and a "Settings" screen (with Family sharing as one section) once v2 adds real settings like Reminders. Why: the screen only holds sharing; one person read as "my account".
 - 2026-12-10: Every screen has the same 24px gap under the header. Foods shows "N foods across N sections" centered under the list (no "Tap one to edit" hint). The food form saves with a big Save button at the bottom (same style as Packed!, shared `big-action` class) instead of Save in the header, for both new and edited foods; form errors show just above it. Why: Derek's polish pass; errors at the top would be off-screen from a bottom button.
 - 2026-12-10: Each day card carries its own status at the bottom, so it swipes with the boxes: today shows Packed! (or ✓ Packed, with Unpack for 10s); any packed day shows ✓ Packed; future days show nothing (only today can be packed). The day labels (Today/Tomorrow/Yesterday) and ‹ › arrows are gone; the Today box stays as the way back. Packed! is bigger again (56px, large text). Why: Derek and his wife are the only users and know it swipes; frees space.
@@ -116,7 +116,8 @@ Newest first. One line each: what was chosen, and why.
 14. Status swipes with each card, no day labels or arrows, bigger Packed!. Done (PR #20).
 15. Polish: header spacing, food count footer, big Save. Done (PR #21).
 16. New app icon. Done (PR #22).
-17. Full-width boxes on short screens. In review.
+17. Full-width boxes on short screens. Done (#23).
+18. Bigger app icon matching Books spacing. In review.
 
 Later: v2 items above.
 
